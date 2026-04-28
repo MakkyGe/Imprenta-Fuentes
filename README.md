@@ -1,5 +1,5 @@
 # imprenta-fuentes-app
-Proyecto Flutter para la gestión de Imprenta de Fuentes
+Proyecto Flutter para la gestión de Imprenta Fuentes
 
 NORMAS DE TRABAJO EN GITHUB
 - Prohibición de Push Directo: Nadie debe subir código directamente a las ramas main o develop.
