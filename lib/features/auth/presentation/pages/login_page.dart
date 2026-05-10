@@ -55,18 +55,36 @@ class _LoginPageState extends State<LoginPage> {
 
 
   @override
+  @override
   Widget build(BuildContext context) {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inicio de Sesión - Imprenta Fuentes')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      appBar: AppBar(
+        title: const Text('Inicio de Sesión - Imprenta Fuentes'),
+        elevation: 0, // Un toque más limpio para el AppBar
+      ),
+      // Cambiamos Padding por SingleChildScrollView para evitar el Overflow
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0), // Un poco más de aire en los bordes
         child: Form(
           key: _formKey,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            // Eliminamos el center para que no salte al abrir el teclado
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              const SizedBox(height: 20),
+              
+              // LOGO PROFESIONAL
+              Image.asset(
+                'assets/images/ImprentaFuentes.png',
+                height: 140, // Un poco más grande para que destaque
+                fit: BoxFit.contain,
+              ),
+              
+              const SizedBox(height: 40),
+
+              // CAMPOS DE TEXTO
               AuthTextField(
                 controller: _rutController,
                 label: 'RUT (con guión y dígito verificador)',
@@ -75,39 +93,53 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 20),
               AuthTextField(
                 controller: _passwordController,
-                label: 'Contraseña (8 o más caractéres)',
+                label: 'Contraseña (8 o más caracteres)',
                 isPassword: true,
               ),
-              const SizedBox(height: 30),
               
-              // Mostrar Spinner o Botón
-              vm.isLoading 
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-                    onPressed: () => _onLogin(vm),
-                    child: const Text('Ingresar'),
-                  ),
+              const SizedBox(height: 40),
+              
+              // BOTÓN PRINCIPAL O CARGANDO
+              vm.isLoading
+                  ? const CircularProgressIndicator()
+                  : ElevatedButton(
+                      onPressed: () => _onLogin(vm),
+                      child: const Text('Ingresar'),
+                    ),
 
+              const SizedBox(height: 15),
+
+              // BOTÓN SECUNDARIO
               OutlinedButton(
                 onPressed: () {
-                  Navigator.push (
+                  Navigator.push(
                     context,
-                    MaterialPageRoute (builder : (context) => const RegisterPage()),
+                    MaterialPageRoute(builder: (context) => const RegisterPage()),
                   );
                 },
-                style:OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50)) ,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                ),
                 child: const Text('Crear Cuenta'),
               ),
 
-              // Simulación: Recuperar contraseña
+              const SizedBox(height: 10),
+
+              // RECUPERAR CONTRASEÑA
               TextButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enlace enviado al correo')),
+                    const SnackBar(
+                      content: Text('Enlace enviado al correo'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
                   );
                 },
                 child: const Text('¿Olvidaste tu contraseña? Recuperar'),
               ),
+              
+              // Espacio extra al final para que el scroll se sienta natural
+              const SizedBox(height: 20),
             ],
           ),
         ),
