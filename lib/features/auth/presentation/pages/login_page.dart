@@ -45,7 +45,11 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
     } else {
-      Navigator.pushReplacementNamed(context, '/home');
+      if (vm.currentUser?.role == 'Administrador') {
+        Navigator.pushReplacementNamed(context, '/admin_profile');
+      } else {
+        Navigator.pushReplacementNamed(context, '/home');
+      }
     }
   } else {
     

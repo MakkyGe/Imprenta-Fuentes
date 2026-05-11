@@ -12,4 +12,7 @@ abstract class UserProfileRepository {
 
   // Promete realizar la eliminación (borrado lógico) mediante su RUT
   Future<void> deleteUserProfile(String rut);
+
+  // Promete buscar y devolver un perfil de usuario usando su RUT
+  Future<UserProfile?> getProfileByRut(String rut);
 }
