@@ -47,6 +47,7 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         
+        
         // Estilo global para los botones del sistema
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
