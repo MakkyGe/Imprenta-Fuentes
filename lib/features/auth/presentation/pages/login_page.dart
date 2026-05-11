@@ -97,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 20),
               AuthTextField(
                 controller: _passwordController,
-                label: 'Contraseña (8 o más caracteres)',
+                label: 'Contraseña',
                 isPassword: true,
               ),
               
