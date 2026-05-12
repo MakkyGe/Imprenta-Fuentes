@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.dart';
 import '../widgets/auth_text_field.dart';
 import '../viewmodels/login_viewmodel.dart';
 import 'package:provider/provider.dart'; 
@@ -18,41 +17,43 @@ class _LoginPageState extends State<LoginPage> {
 
   // Validación básica del RUT 
   String? _validateRut(String? value) {
-  if (value == null || value.isEmpty) {
-    return 'Por favor, ingresa tu RUT';
-  }
-  if (value.length < 8) {
-    return 'El RUT debe tener al menos 8 caracteres';
-  }
-  
-  return null;
-}
-
- void _onLogin(LoginViewModel vm) async {
-  
-  if (_formKey.currentState!.validate()) {
-    
-    final errorMessage = await vm.login(_rutController.text, _passwordController.text);
-    
-    if (!mounted) return;
-
-    if (errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } else {
-      Navigator.pushReplacementNamed(context, '/home');
+    if (value == null || value.isEmpty) {
+      return 'Por favor, ingresa tu RUT';
     }
-  } else {
-    
-    print("Formulario no válido");
+    if (value.length < 8) {
+      return 'El RUT debe tener al menos 8 caracteres';
+    }
+    return null;
   }
-}
 
+  void _onLogin(LoginViewModel vm) async {
+    if (_formKey.currentState!.validate()) {
+      final inputRut = _rutController.text.trim();
+      final errorMessage = await vm.login(inputRut, _passwordController.text);
+      
+
+      if (!mounted) return;
+
+      if (errorMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        // Enviamos el RUT del administrador logueado como argumento a la vista Home
+        Navigator.pushReplacementNamed(
+          context, 
+          '/home', 
+          arguments: inputRut,
+        );
+      }
+    } else {
+      debugPrint("Formulario no válido");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,16 +89,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: const Text('Ingresar'),
                   ),
 
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.push (
-                    context,
-                    MaterialPageRoute (builder : (context) => const RegisterPage()),
-                  );
-                },
-                style:OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50)) ,
-                child: const Text('Crear Cuenta'),
-              ),
+              const SizedBox(height: 10),
 
               // Simulación: Recuperar contraseña
               TextButton(

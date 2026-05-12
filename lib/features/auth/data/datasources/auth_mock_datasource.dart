@@ -1,57 +1,109 @@
-import '../../domain/entities/user_entity.dart';
+import 'package:imprenta_fuentes/features/users/data/datasource/user_profile_mock_datasource.dart';
+import '../dtos/user_dto.dart';
+import '../../../users/data/dtos/user_profile_dto.dart'; // Asegura importar el DTO del usuario
 
 class AuthMockDatasource {
-  // Usuarios simulados (Regla E y F)
-  final List<UserEntity> _mockUsers = [
-    UserEntity(id: '1', rut: '12345678-9', password: 'password123', role: 'Administrador'),
-    UserEntity(id: '2', rut: '11111111-1', password: 'password123', role: 'Jefe'),
-    UserEntity(id: '3', rut: '22222222-2', password: 'password123', role: 'Operario'),
-  ];
+  // Conectamos con el Singleton unificado de Perfiles de Usuario
+  final UserProfileMockDatasource _userProfileDatasource = UserProfileMockDatasource();
 
   // Registro de intentos: { rut: {intentos: int, bloqueoHasta: DateTime?} }
   final Map<String, Map<String, dynamic>> _loginAttempts = {};
 
-  Future<UserEntity> authenticate(String rut, String password) async {
-    await Future.delayed(const Duration(seconds: 1)); // Simular red
+ 
+  static DateTime? _systemBlockedUntil;
+
+  // Función interna para estandarizar formatos de RUT en comparaciones
+  String _normalizeRut(String rut) {
+    return rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+  }
+
+  Future<UserDto> authenticate(String rut, String password) async {
+    await Future.delayed(const Duration(seconds: 1)); // Simulación de retraso de red
 
     final now = DateTime.now();
-    
-    // Inicializar registro si no existe
-    _loginAttempts.putIfAbsent(rut, () => {'intentos': 0, 'bloqueoHasta': null});
-    
-    final userRecord = _loginAttempts[rut]!;
+    final normalizedInputRut = _normalizeRut(rut);
 
-    // Verificar si está bloqueado (Regla C)
-    if (userRecord['bloqueoHasta'] != null) {
-      final difference = userRecord['bloqueoHasta'].difference(now) as Duration;
-      if (difference.inMinutes > 0) {
-        throw Exception('Usuario bloqueado. Intenta de nuevo en ${difference.inMinutes} minutos.');
+    if (_systemBlockedUntil != null) {
+      final systemDifference = _systemBlockedUntil!.difference(now);
+      if (systemDifference.inSeconds > 0) {
+        final remainingMinutes = systemDifference.inMinutes + 1;
+        throw Exception(
+          'Sistema bloqueado temporalmente. Intenta de nuevo en $remainingMinutes minutos.'
+        );
       } else {
-        // Resetear después de que pase el tiempo de bloqueo
+        // Expiró el tiempo de bloqueo global
+        _systemBlockedUntil = null;
+      }
+    }
+    
+    // Inicializar el registro de intentos para el RUT si no existe
+    _loginAttempts.putIfAbsent(normalizedInputRut, () => {'intentos': 0, 'bloqueoHasta': null});
+    final userRecord = _loginAttempts[normalizedInputRut]!;
+
+    if (userRecord['bloqueoHasta'] != null) {
+      final difference = (userRecord['bloqueoHasta'] as DateTime).difference(now);
+      if (difference.inSeconds > 0) {
+        final remainingMinutes = difference.inMinutes + 1;
+        throw Exception('Usuario bloqueado. Intenta de nuevo en $remainingMinutes minutos.');
+      } else {
+        // Expiró el tiempo de bloqueo del usuario, reiniciamos estado
         userRecord['intentos'] = 0;
         userRecord['bloqueoHasta'] = null;
       }
     }
 
-    try {
-      final user = _mockUsers.firstWhere(
-        (u) => u.rut == rut && u.password == password,
-      );
-      
-      // Login exitoso: Resetear intentos
-      userRecord['intentos'] = 0;
-      return user;
-      
-    } catch (e) {
-      // Login fallido: Incrementar contador
-      userRecord['intentos']++;
+    // --- CARGAR USUARIOS DESDE EL SINGLETON DE PERFILES ---
+    final allProfiles = await _userProfileDatasource.getAllUsers();
 
-      if (userRecord['intentos'] >= 5) {
-        userRecord['bloqueoHasta'] = now.add(const Duration(minutes: 15));
-        throw Exception('Demasiados intentos fallidos. Bloqueado por 15 minutos.');
-      }
-      
+    UserProfileDto? matchProfile;
+    try {
+      matchProfile = allProfiles.firstWhere(
+        (u) => _normalizeRut(u.rut) == normalizedInputRut,
+      );
+    } catch (_) {
+      matchProfile = null;
+    }
+
+    if (matchProfile == null) {
+      // El RUT no existe. Incrementamos intentos sobre esta entrada para evitar ataques de fuerza bruta
+      _registerFailedAttempt(userRecord, now);
       throw Exception('Credenciales incorrectas. Intento ${userRecord['intentos']} de 5.');
+    }
+
+ 
+    final realPassword = matchProfile.password; // Extraemos la clave real de su perfil
+    
+    if (password != realPassword) {
+      // La contraseña es incorrecta. Registramos el fallo y lanzamos el error
+      _registerFailedAttempt(userRecord, now);
+      throw Exception('Credenciales incorrectas. Intento ${userRecord['intentos']} de 5.');
+    }
+    
+    // Si llegó aquí, las credenciales son válidas: Reseteamos los intentos del RUT
+    userRecord['intentos'] = 0;
+    userRecord['bloqueoHasta'] = null;
+    
+    // Retornamos el DTO de autenticación a partir del perfil real del Singleton
+    return UserDto(
+      id: matchProfile.rut,
+      rut: matchProfile.rut,
+      password: realPassword,
+      role: matchProfile.rol,
+    );
+  }
+
+  // Método auxiliar para registrar intentos fallidos y gatillar bloqueos
+  void _registerFailedAttempt(Map<String, dynamic> userRecord, DateTime now) {
+    userRecord['intentos']++;
+
+    if (userRecord['intentos'] >= 5) {
+      final lockDuration = now.add(const Duration(minutes: 15));
+      userRecord['bloqueoHasta'] = lockDuration;
+      
+      // Aplicamos el bloqueo a nivel global (afecta a todos los usuarios en el dispositivo)
+      _systemBlockedUntil = lockDuration;
+      
+      throw Exception('Demasiados intentos fallidos. Sistema bloqueado por 15 minutos.');
     }
   }
 }

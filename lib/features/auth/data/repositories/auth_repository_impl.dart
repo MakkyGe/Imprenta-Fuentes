@@ -8,7 +8,11 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.datasource);
 
   @override
-  Future<UserEntity> login(String rut, String password) {
-    return datasource.authenticate(rut, password);
+  Future<UserEntity> login(String rut, String password) async {
+    // Obtenemos el DTO desde el mock data source
+    final userDto = await datasource.authenticate(rut, password);
+
+    // Lo convertimos y retornamos como la Entidad requerida
+    return userDto.toDomain();
   }
 }
