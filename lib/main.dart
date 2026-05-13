@@ -1,9 +1,12 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/firebase_options.dart';
 import 'package:provider/provider.dart';
 
 // Capa de Datos (Data)
-import 'package:imprenta_fuentes/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:imprenta_fuentes/features/auth/data/datasources/auth_firebase_datasource.dart';
 import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 
 // Capa de Presentación (Presentation)
 import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
@@ -11,20 +14,23 @@ import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_vie
 import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.dart';
 
 // Capa Users
-import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
 
-void main() {
-  // 1. Instanciar las dependencias antes de lanzar la App
-  // Esto permite que el flujo de datos sea: Datasource -> Repository -> ViewModel
-  final authDatasource = AuthMockDatasource();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  
+  );
+  final authDatasource = AuthFirebaseDatasource();
   final authRepository = AuthRepositoryImpl(authDatasource);
 
-  final userDatasource = UserMockDatasource();
+  final userDatasource = UserFirestoreDatasource();
   final userRepository = UserProfileRepositoryImpl(datasource: userDatasource);
 
+ 
   runApp(
     MultiProvider(
       providers: [
@@ -34,8 +40,11 @@ void main() {
         ),
         // Proveedor del ViewModel de Admin
         ChangeNotifierProvider(
-          create: (_) => AdminProfileViewModel(repository: userRepository),
+          create: (_) => AdminProfileViewModel(
+            repository: userRepository,
+            authDatasource: authDatasource,
         ),
+      ),
       ],
       child: const MyApp(),
     ),

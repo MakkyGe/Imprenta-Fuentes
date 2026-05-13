@@ -1,10 +1,9 @@
 import '../../domain/entities/user_profile.dart';
 import '../../domain/repositories/user_profile_repository.dart';
-import '../datasources/user_mock_datasource.dart';
+import '../datasources/user_firestore_datasource.dart';
 
 class UserProfileRepositoryImpl implements UserProfileRepository {
-  final UserMockDatasource datasource;
-
+  final UserFirestoreDatasource datasource;
   UserProfileRepositoryImpl({required this.datasource});
 
   @override
