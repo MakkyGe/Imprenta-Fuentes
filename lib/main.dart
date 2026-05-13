@@ -9,7 +9,6 @@ import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository
 import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.dart';
-import 'package:imprenta_fuentes/features/auth/presentation/pages/home_page.dart';
 
 // Capa Users
 import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
@@ -76,7 +75,6 @@ class MyApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginPage(),
         '/register': (context) => const RegisterPage(),
-        '/home': (context) => const HomePage(),
         '/admin_profile': (context) => const AdminProfilePage(),
       },
     );

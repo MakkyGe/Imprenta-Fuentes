@@ -3,6 +3,7 @@ import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.
 import '../widgets/auth_text_field.dart';
 import '../viewmodels/login_viewmodel.dart';
 import 'package:provider/provider.dart'; 
+import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -48,7 +49,12 @@ class _LoginPageState extends State<LoginPage> {
       if (vm.currentUser?.role == 'Administrador') {
         Navigator.pushReplacementNamed(context, '/admin_profile');
       } else {
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomePage(role: vm.currentUser!.role),
+          ),
+        );
       }
     }
   } else {

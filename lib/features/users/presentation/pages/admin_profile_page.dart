@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../security/presentation/pages/permissions_page.dart';
 
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../../core/utils/rut_validator.dart';
@@ -161,6 +162,32 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
       appBar: AppBar(
         title: const Text('Gestión de Personal'),
         elevation: 0,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PermissionsPage(),
+                ),
+              ),
+              icon: const Icon(Icons.shield_outlined, size: 18),
+              label: const Text(
+                'Permisos',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF0056B3),
+                backgroundColor: const Color(0xFF0056B3).withOpacity(0.08),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
