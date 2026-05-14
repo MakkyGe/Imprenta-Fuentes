@@ -1,163 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../widgets/permission_matrix_table.dart';
 import '../widgets/security_confirmation_modal.dart';
-
-// ---------------------------------------------------------------------------
-// Modelo liviano de permisos (en un proyecto real vendría del dominio/data)
-// ---------------------------------------------------------------------------
-
-enum AppRole { administrador, jefe, operario }
-
-enum AppModule {
-  gestionUsuarios,
-  controlProduccion,
-  controlAsistencia,
-  inventario,
-  reportabilidad,
-  gestionPersonal,
-  administracionFacturas,
-  seguridadPermisos,
-  comunicacion,
-}
-
-extension AppModuleLabel on AppModule {
-  String get label => switch (this) {
-        AppModule.gestionUsuarios => 'Gestión de Usuarios',
-        AppModule.controlProduccion => 'Control de Producción',
-        AppModule.controlAsistencia => 'Control de Asistencia',
-        AppModule.inventario => 'Inventario',
-        AppModule.reportabilidad => 'Reportabilidad',
-        AppModule.gestionPersonal => 'Gestión de Personal (Sueldos)',
-        AppModule.administracionFacturas => 'Administración / Facturas',
-        AppModule.seguridadPermisos => 'Seguridad y Permisos',
-        AppModule.comunicacion => 'Comunicación',
-      };
-
-  IconData get icon => switch (this) {
-        AppModule.gestionUsuarios => Icons.manage_accounts_outlined,
-        AppModule.controlProduccion => Icons.precision_manufacturing_outlined,
-        AppModule.controlAsistencia => Icons.access_time_outlined,
-        AppModule.inventario => Icons.inventory_2_outlined,
-        AppModule.reportabilidad => Icons.bar_chart_outlined,
-        AppModule.gestionPersonal => Icons.badge_outlined,
-        AppModule.administracionFacturas => Icons.receipt_long_outlined,
-        AppModule.seguridadPermisos => Icons.shield_outlined,
-        AppModule.comunicacion => Icons.forum_outlined,
-      };
-}
-
-/// Reglas de exclusión del RF14 adaptadas a 3 roles.
-/// Devuelve true si la combinación [role, module, action] está bloqueada.
-bool hasSecurityConflict(AppRole role, AppModule module, String action) {
-  // Operario: sin acceso (lectura ni escritura) a Gestión de Personal,
-  // Reportabilidad ni Administración/Facturas.
-  if (role == AppRole.operario) {
-    const blocked = {
-      AppModule.gestionPersonal,
-      AppModule.reportabilidad,
-      AppModule.administracionFacturas,
-    };
-    if (blocked.contains(module)) return true;
-  }
-
-  // Solo Administrador puede editar/crear/eliminar en Seguridad y Permisos.
-  if (module == AppModule.seguridadPermisos && role != AppRole.administrador) {
-    if (action != 'Leer') return true;
-  }
-
-  return false;
-}
-
-// ---------------------------------------------------------------------------
-// Estado de permiso por módulo
-// ---------------------------------------------------------------------------
-
-class ModulePermission {
-  final AppModule module;
-  bool crear;
-  bool leer;
-  bool editar;
-  bool eliminar;
-
-  ModulePermission({
-    required this.module,
-    this.crear = false,
-    this.leer = false,
-    this.editar = false,
-    this.eliminar = false,
-  });
-
-  ModulePermission copyWith({
-    bool? crear,
-    bool? leer,
-    bool? editar,
-    bool? eliminar,
-  }) =>
-      ModulePermission(
-        module: module,
-        crear: crear ?? this.crear,
-        leer: leer ?? this.leer,
-        editar: editar ?? this.editar,
-        eliminar: eliminar ?? this.eliminar,
-      );
-}
-
-// ---------------------------------------------------------------------------
-// ViewModel simulado (en el proyecto real se conecta al dominio via Provider/
-// Riverpod/BLoC según lo que elija el Tech Lead)
-// ---------------------------------------------------------------------------
-
-class PermissionsViewModel extends ChangeNotifier {
-  bool isLoading = true;
-  AppRole selectedRole = AppRole.jefe;
-  late Map<AppModule, ModulePermission> _permissions;
-
-  PermissionsViewModel() {
-    _loadPermissions();
-  }
-
-  Map<AppModule, ModulePermission> get permissions => _permissions;
-
-  Future<void> _loadPermissions() async {
-    // Simula latencia de red
-    await Future.delayed(const Duration(milliseconds: 800));
-    _permissions = {
-      for (final m in AppModule.values)
-        m: ModulePermission(module: m, leer: true),
-    };
-    isLoading = false;
-    notifyListeners();
-  }
-
-  void changeRole(AppRole role) {
-    selectedRole = role;
-    notifyListeners();
-  }
-
-  void togglePermission(AppModule module, String action, bool value) {
-    if (hasSecurityConflict(selectedRole, module, action)) return;
-
-    final current = _permissions[module]!;
-    _permissions[module] = switch (action) {
-      'Crear' => current.copyWith(crear: value),
-      'Leer' => current.copyWith(leer: value),
-      'Editar' => current.copyWith(editar: value),
-      'Eliminar' => current.copyWith(eliminar: value),
-      _ => current,
-    };
-    notifyListeners();
-  }
-
-  /// Simula el guardado en servidor
-  Future<void> savePermissions() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-    // Aquí iría: permissionsRepository.updateRolePermissions(selectedRole, _permissions)
-  }
-}
-
-// ---------------------------------------------------------------------------
-// PermissionsPage
-// ---------------------------------------------------------------------------
+import '../viewmodels/permissions_viewmodel.dart';
 
 class PermissionsPage extends StatefulWidget {
   const PermissionsPage({super.key});
@@ -167,32 +12,14 @@ class PermissionsPage extends StatefulWidget {
 }
 
 class _PermissionsPageState extends State<PermissionsPage> {
-  final PermissionsViewModel _viewModel = PermissionsViewModel();
   bool _isSaving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _viewModel.addListener(() {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
-  }
-
-  // -------------------------------------------------------------------------
-  // Flujo de guardado con modal de confirmación obligatorio (RNF11)
-  // -------------------------------------------------------------------------
-  Future<void> _onSavePressed() async {
+  Future<void> _onSavePressed(PermissionsViewModel viewModel) async {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => SecurityConfirmationModal(
-        roleName: _viewModel.selectedRole.name.toUpperCase(),
+        roleName: viewModel.selectedRole.toUpperCase(),
       ),
     );
 
@@ -200,15 +27,14 @@ class _PermissionsPageState extends State<PermissionsPage> {
 
     setState(() => _isSaving = true);
     try {
-      await _viewModel.savePermissions();
+      await viewModel.savePermissions();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFF2E7D32),
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           content: const Row(
             children: [
               Icon(Icons.check_circle_outline, color: Colors.white),
@@ -221,16 +47,22 @@ class _PermissionsPageState extends State<PermissionsPage> {
           ),
         ),
       );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFD32F2F),
+          content: Text('Error al guardar: $e'),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
   }
 
-  // -------------------------------------------------------------------------
-  // UI
-  // -------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.watch<PermissionsViewModel>();
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -263,8 +95,7 @@ class _PermissionsPageState extends State<PermissionsPage> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: Icon(Icons.shield_outlined,
-                color: colors.primary, size: 26),
+            child: Icon(Icons.shield_outlined, color: colors.primary, size: 26),
           ),
         ],
         bottom: const PreferredSize(
@@ -272,24 +103,25 @@ class _PermissionsPageState extends State<PermissionsPage> {
           child: Divider(height: 1, color: Color(0xFFE5E7EB)),
         ),
       ),
-      body: _viewModel.isLoading
+      body: viewModel.isLoading
           ? const _LoadingIndicator()
           : Column(
               children: [
                 _RoleSelector(
-                  selectedRole: _viewModel.selectedRole,
-                  onRoleChanged: _viewModel.changeRole,
+                  selectedRole: viewModel.selectedRole,
+                  availableRoles: viewModel.availableRoles,
+                  onRoleChanged: viewModel.changeRole,
                 ),
                 Expanded(
                   child: PermissionMatrixTable(
-                    permissions: _viewModel.permissions,
-                    selectedRole: _viewModel.selectedRole,
-                    onToggle: _viewModel.togglePermission,
+                    permissions: viewModel.permissions,
+                    selectedRole: viewModel.selectedRole,
+                    onToggle: viewModel.togglePermission,
                   ),
                 ),
                 _SaveBar(
                   isSaving: _isSaving,
-                  onSave: _onSavePressed,
+                  onSave: () => _onSavePressed(viewModel),
                 ),
               ],
             ),
@@ -297,16 +129,14 @@ class _PermissionsPageState extends State<PermissionsPage> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Widget selector de rol
-// ---------------------------------------------------------------------------
-
 class _RoleSelector extends StatelessWidget {
-  final AppRole selectedRole;
-  final ValueChanged<AppRole> onRoleChanged;
+  final String selectedRole;
+  final List<String> availableRoles;
+  final ValueChanged<String> onRoleChanged;
 
   const _RoleSelector({
     required this.selectedRole,
+    required this.availableRoles,
     required this.onRoleChanged,
   });
 
@@ -329,7 +159,7 @@ class _RoleSelector extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Row(
-            children: AppRole.values.map((role) {
+            children: availableRoles.map((role) {
               final isSelected = role == selectedRole;
               final color = _roleColor(role);
               return Expanded(
@@ -337,11 +167,10 @@ class _RoleSelector extends StatelessWidget {
                   onTap: () => onRoleChanged(role),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    margin: EdgeInsets.only(
-                        right: role != AppRole.operario ? 8 : 0),
+                    margin: EdgeInsets.only(right: role != availableRoles.last ? 8 : 0),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? color.withOpacity(0.12) : const Color(0xFFF3F4F6),
+                      color: isSelected ? color.withValues(alpha: 0.12) : const Color(0xFFF3F4F6),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isSelected ? color : Colors.transparent,
@@ -357,12 +186,10 @@ class _RoleSelector extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _roleLabel(role),
+                          role,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? color : const Color(0xFF6B7280),
                           ),
                         ),
@@ -378,28 +205,20 @@ class _RoleSelector extends StatelessWidget {
     );
   }
 
-  Color _roleColor(AppRole role) => switch (role) {
-        AppRole.administrador => const Color(0xFF0056B3),
-        AppRole.jefe => const Color(0xFF7C3AED),
-        AppRole.operario => const Color(0xFF059669),
+  Color _roleColor(String role) => switch (role) {
+        'Administrador' => const Color(0xFF0056B3),
+        'Jefe' => const Color(0xFF7C3AED),
+        'Operario' => const Color(0xFF059669),
+        _ => const Color(0xFF6B7280),
       };
 
-  IconData _roleIcon(AppRole role) => switch (role) {
-        AppRole.administrador => Icons.admin_panel_settings_outlined,
-        AppRole.jefe => Icons.supervisor_account_outlined,
-        AppRole.operario => Icons.engineering_outlined,
-      };
-
-  String _roleLabel(AppRole role) => switch (role) {
-        AppRole.administrador => 'Administrador',
-        AppRole.jefe => 'Jefe',
-        AppRole.operario => 'Operario',
+  IconData _roleIcon(String role) => switch (role) {
+        'Administrador' => Icons.admin_panel_settings_outlined,
+        'Jefe' => Icons.supervisor_account_outlined,
+        'Operario' => Icons.engineering_outlined,
+        _ => Icons.person_outline,
       };
 }
-
-// ---------------------------------------------------------------------------
-// Barra inferior de guardado
-// ---------------------------------------------------------------------------
 
 class _SaveBar extends StatelessWidget {
   final bool isSaving;
@@ -410,8 +229,7 @@ class _SaveBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(
-          16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
@@ -424,31 +242,24 @@ class _SaveBar extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFF0056B3),
             disabledBackgroundColor: const Color(0xFF9CA3AF),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           icon: isSaving
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.save_outlined, size: 20),
           label: Text(
             isSaving ? 'Guardando...' : 'Guardar Cambios',
-            style: const TextStyle(
-                fontSize: 15, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
         ),
       ),
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Indicador de carga
-// ---------------------------------------------------------------------------
 
 class _LoadingIndicator extends StatelessWidget {
   const _LoadingIndicator();

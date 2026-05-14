@@ -87,7 +87,7 @@ class _ModalCardState extends State<_ModalCard>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 30,
                 offset: const Offset(0, 10),
               ),
@@ -123,7 +123,7 @@ class _ModalCardState extends State<_ModalCard>
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: const Color(0xFFF9A825).withOpacity(0.2),
+              color: const Color(0xFFF9A825).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -279,7 +279,7 @@ class _WarningItem extends StatelessWidget {
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Icon(icon, size: 15, color: color),

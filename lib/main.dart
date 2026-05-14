@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/data/datasources/auth_firebase_datasource.dart';
 import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
+import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
+import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
 
 // Capa de Presentación (Presentation)
 import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
@@ -17,6 +19,8 @@ import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
+import 'package:imprenta_fuentes/features/security/presentation/viewmodels/permissions_viewmodel.dart';
+import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +33,9 @@ Future<void> main() async {
 
   final userDatasource = UserFirestoreDatasource();
   final userRepository = UserProfileRepositoryImpl(datasource: userDatasource);
+
+  final permissionsDatasource = PermissionsRemoteDatasource();
+  final permissionsRepository = PermissionsRepositoryImpl(permissionsDatasource);
 
  
   runApp(
@@ -43,8 +50,11 @@ Future<void> main() async {
           create: (_) => AdminProfileViewModel(
             repository: userRepository,
             authDatasource: authDatasource,
+          ),
         ),
-      ),
+        ChangeNotifierProvider(
+          create: (_) => PermissionsViewModel(permissionsRepository),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -85,6 +95,7 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginPage(),
         '/register': (context) => const RegisterPage(),
         '/admin_profile': (context) => const AdminProfilePage(),
+        '/security': (context) => const PermissionsPage(),
       },
     );
   }

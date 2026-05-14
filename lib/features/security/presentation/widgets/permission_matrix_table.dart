@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
-// Importa desde la página principal donde viven los modelos y hasSecurityConflict.
-// Ajusta la ruta al alias de tu proyecto si usas barrel exports.
-import '../pages/permissions_page.dart';
+import '../../domain/entities/role_permission.dart';
 
-/// Tabla/listado que cruza [módulos] (filas) con las acciones CRUD (columnas).
-///
-/// Responsabilidades:
-/// - Renderizar el estado actual de cada permiso como un [Switch].
-/// - Usar [hasSecurityConflict] para deshabilitar y pintar de gris las
-///   celdas bloqueadas según el rol seleccionado (inciso b del RF14).
-/// - Delegar el cambio de valor al callback [onToggle] sin modificar estado
-///   local (el estado vive en [PermissionsViewModel]).
 class PermissionMatrixTable extends StatelessWidget {
-  final Map<AppModule, ModulePermission> permissions;
-  final AppRole selectedRole;
-  final void Function(AppModule module, String action, bool value) onToggle;
+  final List<RolePermission> permissions;
+  final String selectedRole;
+  final void Function(String modulo, String action, bool value) onToggle;
 
   const PermissionMatrixTable({
     super.key,
@@ -31,30 +21,26 @@ class PermissionMatrixTable extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         children: [
-        _buildLegend(),
-        const SizedBox(height: 10),
-        ...AppModule.values.map((module) => _ModuleRow(
-              module: module,
-              permission: permissions[module]!,
-              role: selectedRole,
-              actions: _actions,
-              onToggle: onToggle,
-            )),
-        const SizedBox(height: 8),
-        _buildBlockedLegend(),
-      ],
-
+          _buildLegend(),
+          const SizedBox(height: 10),
+          ...permissions.map((permission) => _ModuleRow(
+                permission: permission,
+                role: selectedRole,
+                actions: _actions,
+                onToggle: onToggle,
+              )),
+          const SizedBox(height: 8),
+          _buildBlockedLegend(),
+        ],
       ),
-      
     );
   }
 
-  // leyenda de acciones en la cabecera
   Widget _buildLegend() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0056B3).withOpacity(0.06),
+        color: const Color(0xFF0056B3).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -115,19 +101,13 @@ class PermissionMatrixTable extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Fila por módulo
-// ---------------------------------------------------------------------------
-
 class _ModuleRow extends StatelessWidget {
-  final AppModule module;
-  final ModulePermission permission;
-  final AppRole role;
+  final RolePermission permission;
+  final String role;
   final List<String> actions;
-  final void Function(AppModule, String, bool) onToggle;
+  final void Function(String, String, bool) onToggle;
 
   const _ModuleRow({
-    required this.module,
     required this.permission,
     required this.role,
     required this.actions,
@@ -135,16 +115,42 @@ class _ModuleRow extends StatelessWidget {
   });
 
   bool _getValue(String action) => switch (action) {
-        'Crear' => permission.crear,
-        'Leer' => permission.leer,
-        'Editar' => permission.editar,
-        'Eliminar' => permission.eliminar,
+        'Crear' => permission.canCreate,
+        'Leer' => permission.canRead,
+        'Editar' => permission.canUpdate,
+        'Eliminar' => permission.canDelete,
         _ => false,
+      };
+
+  IconData _getIcon(String modulo) => switch (modulo) {
+        'Gestión de Usuarios' => Icons.manage_accounts_outlined,
+        'Control de Producción' => Icons.precision_manufacturing_outlined,
+        'Control de Asistencia' => Icons.access_time_outlined,
+        'Inventario' => Icons.inventory_2_outlined,
+        'Reportabilidad' => Icons.bar_chart_outlined,
+        'Gestión de Personal' => Icons.badge_outlined,
+        'Administración/Facturas' => Icons.receipt_long_outlined,
+        'Seguridad y Permisos' => Icons.shield_outlined,
+        'Comunicación' => Icons.forum_outlined,
+        _ => Icons.extension_outlined,
       };
 
   @override
   Widget build(BuildContext context) {
-    final anyBlocked = actions.any((a) => hasSecurityConflict(role, module, a));
+    // Para cada acción, verificamos si hay conflicto usando la lógica del dominio
+    bool isActionBlocked(String action) {
+      final testPermission = RolePermission(
+        rol: permission.rol,
+        modulo: permission.modulo,
+        canCreate: action == 'Crear' ? true : permission.canCreate,
+        canRead: action == 'Leer' ? true : permission.canRead,
+        canUpdate: action == 'Editar' ? true : permission.canUpdate,
+        canDelete: action == 'Eliminar' ? true : permission.canDelete,
+      );
+      return testPermission.hasSecurityConflict();
+    }
+
+    final anyBlocked = actions.any((a) => isActionBlocked(a));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -152,13 +158,11 @@ class _ModuleRow extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: anyBlocked
-              ? const Color(0xFFE5E7EB)
-              : const Color(0xFFF3F4F6),
+          color: anyBlocked ? const Color(0xFFE5E7EB) : const Color(0xFFF3F4F6),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -167,10 +171,8 @@ class _ModuleRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Cabecera del módulo
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
                 Container(
@@ -179,27 +181,23 @@ class _ModuleRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: anyBlocked
                         ? const Color(0xFFF3F4F6)
-                        : const Color(0xFF0056B3).withOpacity(0.08),
+                        : const Color(0xFF0056B3).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
-                    module.icon,
+                    _getIcon(permission.modulo),
                     size: 17,
-                    color: anyBlocked
-                        ? const Color(0xFFD1D5DB)
-                        : const Color(0xFF0056B3),
+                    color: anyBlocked ? const Color(0xFFD1D5DB) : const Color(0xFF0056B3),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    module.label,
+                    permission.modulo,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: anyBlocked
-                          ? const Color(0xFFD1D5DB)
-                          : const Color(0xFF1A1A2E),
+                      color: anyBlocked ? const Color(0xFFD1D5DB) : const Color(0xFF1A1A2E),
                     ),
                   ),
                 ),
@@ -216,13 +214,11 @@ class _ModuleRow extends StatelessWidget {
             ),
           ),
           const Divider(height: 1, color: Color(0xFFF3F4F6)),
-          // Fila de switches
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: Row(
               children: actions.map((action) {
-                final blocked = hasSecurityConflict(role, module, action);
+                final blocked = isActionBlocked(action);
                 final currentValue = _getValue(action);
 
                 return Expanded(
@@ -230,9 +226,7 @@ class _ModuleRow extends StatelessWidget {
                     action: action,
                     value: blocked ? false : currentValue,
                     isBlocked: blocked,
-                    onChanged: blocked
-                        ? null
-                        : (val) => onToggle(module, action, val),
+                    onChanged: blocked ? null : (val) => onToggle(permission.modulo, action, val),
                   ),
                 );
               }).toList(),
@@ -243,10 +237,6 @@ class _ModuleRow extends StatelessWidget {
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Celda individual con switch
-// ---------------------------------------------------------------------------
 
 class _ActionCell extends StatelessWidget {
   final String action;
@@ -274,20 +264,15 @@ class _ActionCell extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Switch con estilo bloqueado en gris cuando corresponde
         Transform.scale(
           scale: 0.78,
           child: Switch(
             value: isBlocked ? false : value,
             onChanged: onChanged,
-            activeColor: Colors.white,
+            activeThumbColor: Colors.white,
             activeTrackColor: _activeColor,
-            inactiveThumbColor: isBlocked
-                ? const Color(0xFFE5E7EB)
-                : const Color(0xFFD1D5DB),
-            inactiveTrackColor: isBlocked
-                ? const Color(0xFFF3F4F6)  // gris claro = bloqueado
-                : const Color(0xFFE5E7EB),
+            inactiveThumbColor: isBlocked ? const Color(0xFFE5E7EB) : const Color(0xFFD1D5DB),
+            inactiveTrackColor: isBlocked ? const Color(0xFFF3F4F6) : const Color(0xFFE5E7EB),
             trackOutlineColor: WidgetStateProperty.resolveWith((states) {
               if (isBlocked) return const Color(0xFFE5E7EB);
               return Colors.transparent;
@@ -299,9 +284,7 @@ class _ActionCell extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: isBlocked
-                ? const Color(0xFFD1D5DB)   // texto gris = bloqueado
-                : (value ? _activeColor : const Color(0xFF9CA3AF)),
+            color: isBlocked ? const Color(0xFFD1D5DB) : (value ? _activeColor : const Color(0xFF9CA3AF)),
           ),
         ),
       ],
