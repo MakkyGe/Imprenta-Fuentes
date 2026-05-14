@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import '../../domain/entities/user_profile.dart';
+import '../../domain/repositories/user_profile_repository.dart';
+import '../../../auth/data/datasources/auth_firebase_datasource.dart';
+
+class AdminProfileViewModel extends ChangeNotifier {
+  final UserProfileRepository repository;
+  final AuthFirebaseDatasource authDatasource;
+
+  AdminProfileViewModel({
+    required this.repository,
+    required this.authDatasource,
+  });
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  bool _isEditingMode = false;
+  bool get isEditingMode => _isEditingMode;
+
+  UserProfile? _currentProfile;
+  UserProfile? get currentProfile => _currentProfile;
+
+  Future<UserProfile?> searchProfileLocal(String rut) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final profile = await repository.getProfileByRut(rut);
+      if (profile != null) {
+        _currentProfile = profile;
+        _isEditingMode = true;
+      } else {
+        _currentProfile = null;
+        _isEditingMode = false;
+      }
+      return profile;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void resetForm() {
+    _currentProfile = null;
+    _isEditingMode = false;
+    notifyListeners();
+  }
+
+  Future<bool> saveProfile(UserProfile profile, {String password = 'password123'}) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      if (_isEditingMode) {
+        await repository.editUserProfile(profile);
+      } else {
+        // Crear perfil local Y usuario en Firebase Auth
+        await repository.createUserProfile(profile);
+        await authDatasource.register(profile.rut, password, profile.rol);
+      }
+      _currentProfile = profile;
+      _isEditingMode = true;
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteProfile(String rut) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await repository.deleteUserProfile(rut);
+      resetForm();
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}

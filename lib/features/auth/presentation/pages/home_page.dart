@@ -1,102 +1,204 @@
 import 'package:flutter/material.dart';
 import 'package:imprenta_fuentes/features/users/data/datasource/user_profile_mock_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/dtos/user_profile_dto.dart';
+import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  final String role;
+
+  const HomePage({
+    super.key,
+    required this.role,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final String adminRut = (ModalRoute.of(context)?.settings.arguments as String?) ?? '111111111';
+    final String adminRut =
+        (ModalRoute.of(context)?.settings.arguments as String?) ??
+            '111111111';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Panel de Control', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'Panel de Control',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
         backgroundColor: const Color(0xFF1A5276),
         foregroundColor: Colors.white,
-        automaticallyImplyLeading: false, 
+        automaticallyImplyLeading: false,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12.0),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   'RUT: $adminRut',
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
-          )
+          ),
         ],
       ),
+
       body: FutureBuilder<UserProfileDto?>(
-        future: UserProfileMockDatasource().getUserByRut(adminRut),
+        future: UserProfileMockDatasource()
+            .getUserByRut(adminRut),
+
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           final userSession = snapshot.data;
-          final bool isAdministrator = userSession?.rol == 'Administrador';
+
+          final bool isAdministrator =
+              userSession?.rol == 'Administrador';
 
           return Padding(
             padding: const EdgeInsets.all(20.0),
+
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
               children: [
                 const SizedBox(height: 10),
+
                 Text(
                   '¡Bienvenido, ${userSession?.nombre ?? "Usuario"}!',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
+
                 Text(
                   'Rol asignado: ${userSession?.rol ?? "Sin Rol"}',
-                  style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
+
                 const SizedBox(height: 30),
 
                 if (isAdministrator) ...[
                   Card(
                     elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(12),
+                    ),
+
                     child: ListTile(
-                      leading: const Icon(Icons.people_alt_rounded, color: Color(0xFF1A5276), size: 32),
-                      title: const Text('Gestión de Usuarios', style: TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: const Text('Administrar, editarn y dar de baja perfiles de operarios.'),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                      leading: const Icon(
+                        Icons.people_alt_rounded,
+                        color: Color(0xFF1A5276),
+                        size: 32,
+                      ),
+
+                      title: const Text(
+                        'Gestión de Usuarios',
+                        style: TextStyle(
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+
+                      subtitle: const Text(
+                        'Administrar, editar y dar de baja perfiles de operarios.',
+                      ),
+
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                      ),
+
                       onTap: () {
                         Navigator.pushNamed(
-                          context, 
-                          '/gestion_usuarios', 
+                          context,
+                          '/gestion_usuarios',
                           arguments: adminRut,
                         );
                       },
                     ),
                   ),
+
+                  const SizedBox(height: 16),
+
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const PermissionsPage(),
+                        ),
+                      );
+                    },
+
+                    icon: const Icon(
+                      Icons.shield_outlined,
+                    ),
+
+                    label: const Text(
+                      'Seguridad y Permisos',
+                    ),
+                  ),
                 ] else ...[
-                  
                   Card(
                     color: Colors.amber.shade50,
                     elevation: 0,
+
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12), 
-                      side: BorderSide(color: Colors.amber.shade200),
+                      borderRadius:
+                          BorderRadius.circular(12),
+
+                      side: BorderSide(
+                        color: Colors.amber.shade200,
+                      ),
                     ),
+
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding:
+                          const EdgeInsets.all(16.0),
+
                       child: Row(
                         children: [
-                          const Icon(Icons.lock_outline_rounded, color: Colors.amber, size: 28),
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            color: Colors.amber,
+                            size: 28,
+                          ),
+
                           const SizedBox(width: 12),
+
                           Expanded(
                             child: Text(
                               'Módulos de gestión restringidos. Tu nivel de acceso actual no te permite auditar ni modificar cuentas de usuarios.',
-                              style: TextStyle(fontSize: 13, color: Colors.black87),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.black87,
+                              ),
                             ),
                           ),
                         ],
@@ -109,15 +211,31 @@ class HomePage extends StatelessWidget {
 
                 ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/login');
+                    Navigator.pushReplacementNamed(
+                      context,
+                      '/login',
+                    );
                   },
-                  icon: const Icon(Icons.logout_rounded),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                    elevation: 0,
+
+                  icon: const Icon(
+                    Icons.logout_rounded,
                   ),
-                  label: const Text('Cerrar Sesión Activa'),
+
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        Theme.of(context)
+                            .colorScheme
+                            .errorContainer,
+
+                    foregroundColor:
+                        Theme.of(context)
+                            .colorScheme
+                            .error,
+                  ),
+
+                  label: const Text(
+                    'Cerrar Sesión Activa',
+                  ),
                 ),
               ],
             ),
