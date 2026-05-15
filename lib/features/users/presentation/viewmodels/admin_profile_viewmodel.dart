@@ -46,15 +46,15 @@ class AdminProfileViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> saveProfile(UserProfile profile, {String password = 'password123'}) async {
+  Future<bool> saveProfile(UserProfile profile, String password) async {
     _isLoading = true;
     notifyListeners();
     try {
       if (_isEditingMode) {
-        await repository.editUserProfile(profile);
+        await repository.editUserProfile(profile, password);
       } else {
         // Crear perfil local Y usuario en Firebase Auth
-        await repository.createUserProfile(profile);
+        await repository.createUserProfile(profile, password);
         await authDatasource.register(profile.rut, password, profile.rol);
       }
       _currentProfile = profile;
@@ -72,7 +72,7 @@ class AdminProfileViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await repository.deleteUserProfile(rut);
+      await repository.deleteUserProfile(rut, 'admin_id');
       resetForm();
       return true;
     } catch (e) {

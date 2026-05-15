@@ -44,6 +44,11 @@ class UserFirestoreDatasource {
       rol: data['rol'] ?? '',
       isActive: data['isActive'] ?? true,
       isDeleted: data['isDeleted'] ?? false,
+      fechaCreacion: data['fechaCreacion'] != null 
+          ? (data['fechaCreacion'] as Timestamp).toDate() 
+          : DateTime.now(),
+      creadoPorUserId: data['creadoPorUserId'] ?? '',
+      password: data['password'] ?? '',
     );
   }
 

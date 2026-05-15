@@ -5,7 +5,7 @@ import '../widgets/auth_text_field.dart';
 import '../viewmodels/login_viewmodel.dart';
 
 import 'home_page.dart';
-import 'register_page.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -67,10 +67,19 @@ class _LoginPageState extends State<LoginPage> {
       else {
         // ADMINISTRADOR
         if (vm.currentUser?.role == 'Administrador') {
-          Navigator.pushReplacementNamed(
+          // 1. Instanciamos el Provider
+          final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
+
+// 2. Rescatamos tu rol de Administrador
+          final role = loginViewModel.currentUser?.role ?? 'Operario';
+
+// 3. Navegamos a la HomePage pasando tu rol real
+          Navigator.pushReplacement(
             context,
-            '/admin_profile',
-          );
+            MaterialPageRoute(
+              builder: (context) => HomePage(role: role),
+              ),
+            );
         }
 
         // USUARIO NORMAL

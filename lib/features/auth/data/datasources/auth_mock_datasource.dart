@@ -89,6 +89,7 @@ class AuthMockDatasource {
       rut: matchProfile.rut,
       password: realPassword,
       role: matchProfile.rol,
+      isActive: matchProfile.isActive,
     );
   }
 

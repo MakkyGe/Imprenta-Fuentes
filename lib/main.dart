@@ -1,9 +1,54 @@
+
+import 'package:imprenta_fuentes/features/auth/data/datasources/auth_firebase_datasource.dart';
+import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
+import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
+import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
+import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart'; 
+import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
-
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:imprenta_fuentes/firebase_options.dart';
+
+
+void main() async { // 1. Agregamos el 'async' aquí
+  // 2. Esta línea es obligatoria para que Flutter no choque con el sistema
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 3. Esperamos a que Firebase se encienda
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => LoginViewModel(
+            authRepository: AuthRepositoryImpl(
+              datasource: AuthFirebaseDatasource(),
+            ),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AdminProfileViewModel(
+            repository: UserProfileRepositoryImpl(
+              datasource: UserFirestoreDatasource(),
+            ),
+            authDatasource: AuthFirebaseDatasource(),
+          ),
+        ),
+      ],
+      child: const MyApp(), // Asegúrate de que MyApp no tenga el 'const' si te da error
+    ),
+  );
+}
 
 class HomePage extends StatelessWidget {
   final String role;
@@ -17,8 +62,12 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final String adminRut =
         (ModalRoute.of(context)?.settings.arguments as String?) ??
-            '111111111';
-
+            '12345678-9';
+                
+            
+    
+    
+    
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -243,6 +292,29 @@ class HomePage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Imprenta Fuentes App',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A5276)),
+        useMaterial3: true,
+      ),
+      // Esta es la pantalla que aparecerá apenas abras la app
+      initialRoute: '/login', 
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/home': (context) => const HomePage(role: 'Operario'),
+        '/gestion_usuarios': (context) => const AdminProfilePage(),
+      },
     );
   }
 }

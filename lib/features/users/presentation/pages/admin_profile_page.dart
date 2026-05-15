@@ -20,6 +20,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   final _rutController = TextEditingController();
   final _nombreController = TextEditingController();
   final _correoController = TextEditingController();
+  final _passwordController = TextEditingController();
   
   String? _selectedCargo;
   String? _selectedRol;
@@ -42,6 +43,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     _rutController.dispose();
     _nombreController.dispose();
     _correoController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -93,12 +95,14 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
         correo: _correoController.text,
         cargo: _selectedCargo!,
         rol: _selectedRol!,
-        // Mantenemos los estados si estamos editando
         isActive: vm.isEditingMode ? vm.currentProfile!.isActive : true,
         isDeleted: vm.isEditingMode ? vm.currentProfile!.isDeleted : false,
+        fechaCreacion: vm.isEditingMode ? vm.currentProfile!.fechaCreacion : DateTime.now(),
+        creadoPorUserId: vm.isEditingMode ? vm.currentProfile!.creadoPorUserId : 'admin_id',
+        password: _passwordController.text,
       );
 
-      final success = await vm.saveProfile(newProfile);
+      final success = await vm.saveProfile(newProfile, _passwordController.text);
       
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -262,6 +266,28 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                 },
               ),
               const SizedBox(height: 16),
+
+              AuthTextField(
+                controller: _passwordController,
+                label: 'Contraseña',
+                isPassword: true,
+                validator: (value) {
+                  // 1. Si estamos editando un perfil existente, permitimos que sea vacío
+                  if (vm.isEditingMode) return null; 
+
+                  // 2. Si es un usuario nuevo, aplicamos las validaciones de seguridad
+                  if (value == null || value.isEmpty) {
+                    return 'La contraseña es obligatoria para nuevos usuarios';
+                  }
+                  if (value.length < 6) {
+                    return 'Debe tener al menos 6 caracteres';
+                  }
+                    return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              
 
               // DROPDOWN CARGO
               DropdownButtonFormField<String>(

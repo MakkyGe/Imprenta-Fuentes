@@ -11,7 +11,7 @@ class AuthFirebaseDatasource {
     '22222222-2': 'Operario',
   };
 
-  String _rutToEmail(String rut) => '$rut@imprenta-fuentes.com';
+  String _rutToEmail(String rut) => '$rut@imprentafuentes.cl';
 
   Future<UserEntity> authenticate(String rut, String password) async {
     try {
@@ -28,6 +28,8 @@ class AuthFirebaseDatasource {
         rut: rut,
         password: '',
         role: role,
+        isActive: true,
+        
       );
     } on FirebaseAuthException catch (e) {
       throw Exception(_mapFirebaseError(e.code));

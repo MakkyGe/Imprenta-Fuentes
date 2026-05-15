@@ -5,12 +5,14 @@ class UserDto {
   final String rut;
   final String password;
   final String role;
+  final bool isActive;
 
   UserDto({
     required this.id,
     required this.rut,
     required this.password,
     required this.role,
+    required this.isActive,
   });
 
   // --- Traducir de JSON (Map) a DTO ---
@@ -20,6 +22,7 @@ class UserDto {
       rut: json['rut'] as String,
       password: json['password'] as String,
       role: json['role'] as String,
+      isActive: json['isActive'] as bool? ?? true,
     );
   }
 
@@ -30,6 +33,7 @@ class UserDto {
       'rut': rut,
       'password': password,
       'role': role,
+      'isActive': isActive,
     };
   }
 
@@ -40,6 +44,7 @@ class UserDto {
       rut: rut,
       password: password,
       role: role,
+      isActive: isActive,
     );
   }
 
@@ -50,6 +55,7 @@ class UserDto {
       rut: domain.rut,
       password: domain.password,
       role: domain.role,
+      isActive: domain.isActive,
     );
   }
 }

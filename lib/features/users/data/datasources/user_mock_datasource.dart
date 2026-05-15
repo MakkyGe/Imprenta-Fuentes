@@ -9,6 +9,10 @@ class UserMockDatasource {
       correo: 'admin@imprentafuentes.cl',
       cargo: 'Administrador',
       rol: 'Administrador',
+      fechaCreacion: DateTime.now(),
+      creadoPorUserId: 'sistema',
+      password: 'password123',
+      isActive: true,
     ),
     UserProfile(
       rut: '11111111-1',
@@ -16,6 +20,10 @@ class UserMockDatasource {
       correo: 'jefe@imprentafuentes.cl',
       cargo: 'Jefe',
       rol: 'Jefe',
+      fechaCreacion: DateTime.now(),
+      creadoPorUserId: 'sistema',
+      password: '',
+      isActive: true,
     ),
     UserProfile(
       rut: '22222222-2',
@@ -23,6 +31,10 @@ class UserMockDatasource {
       correo: 'operario1@imprentafuentes.cl',
       cargo: 'Operario',
       rol: 'Operario',
+      fechaCreacion: DateTime.now(),
+      creadoPorUserId: 'sistema',
+      password: '',
+      isActive: true,
     ),
   ];
 
@@ -54,7 +66,7 @@ class UserMockDatasource {
     await Future.delayed(const Duration(milliseconds: 500));
     final index = _mockProfiles.indexWhere((p) => p.rut == rut);
     if (index != -1) {
-      // Borrado lógico como pide el RF
+      
       final current = _mockProfiles[index];
       _mockProfiles[index] = UserProfile(
         rut: current.rut,
@@ -64,6 +76,9 @@ class UserMockDatasource {
         rol: current.rol,
         isActive: false,
         isDeleted: true,
+        fechaCreacion: current.fechaCreacion,
+        creadoPorUserId: current.creadoPorUserId,
+        password: current.password,
       );
     }
   }
