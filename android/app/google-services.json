@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "492001811327",
+    "project_id": "imprenta-fuentes",
+    "storage_bucket": "imprenta-fuentes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:492001811327:android:553e29b6e6068554fb584a",
+        "android_client_info": {
+          "package_name": "com.example.imprenta_fuentes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-G4-_aB8nywinKHxfJNt8wV7Iu9hJEJc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
