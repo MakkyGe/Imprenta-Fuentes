@@ -16,7 +16,6 @@ class LoginViewModel extends ChangeNotifier {
   /// Método de login que utiliza el repositorio y maneja las excepciones
   /// del MockDatasource (como el bloqueo de 15 minutos).
   Future<String?> login(String rut, String password) async {
-    // Validaciones rápidas antes de llamar al repositorio
     if (rut.isEmpty) return "El RUT es obligatorio";
     if (password.isEmpty) return "La contraseña es obligatoria";
 
@@ -24,13 +23,20 @@ class LoginViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Llamada al repositorio (que a su vez llama al MockDatasource)
+// 1. Llamada limpia al repositorio (Clean Architecture)
       final user = await authRepository.login(rut, password);
 
+      // 2. VERIFICACIÓN DE CUENTA ACTIVA (RF13 de Sebastián adaptado)
+      // Asumimos que la entidad 'user' que devuelve el login ya trae su estado.
+      if (user != null && !user.isActive) {
+        throw Exception('Su cuenta actualmente se encuentra inactiva');
+      }
+
+      // 3. Guardamos el usuario para la navegación por roles 
       _currentUser = user;
       _isLoading = false;
       notifyListeners();
-      return null; // Éxito total
+      return null; // Éxito
     } catch (e) {
       _isLoading = false;
       notifyListeners();
@@ -40,20 +46,4 @@ class LoginViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> register(
-    String rut,
-    String nombre,
-    String correo,
-    String pass1,
-    String pass2,
-  ) async {
-    _isLoading = true;
-    notifyListeners();
 
-    // Simulación delay
-    await Future.delayed(const Duration(seconds: 2));
-
-    _isLoading = false;
-    notifyListeners();
-  }
-}

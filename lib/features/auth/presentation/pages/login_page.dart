@@ -51,14 +51,14 @@ class _LoginPageState extends State<LoginPage> {
 
       // ERROR LOGIN
       if (errorMessage != null) {
+        final bool isInactive = errorMessage.contains('inactiva');
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(errorMessage),
-
-            backgroundColor:
-                Theme.of(context).colorScheme.error,
-
+            content: Text(errorMessage, style: const TextStyle(fontWeight: FontWeight.bold)),
+            backgroundColor: isInactive ? Colors.orange.shade800 : Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -98,6 +98,7 @@ class _LoginPageState extends State<LoginPage> {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
+
       appBar: AppBar(
         title: const Text(
           'Inicio de Sesión - Imprenta Fuentes',
@@ -172,28 +173,9 @@ class _LoginPageState extends State<LoginPage> {
               // ==========================
               // REGISTRO
               // ==========================
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          const RegisterPage(),
-                    ),
-                  );
-                },
+              
 
-                style: OutlinedButton.styleFrom(
-                  minimumSize:
-                      const Size(double.infinity, 50),
-                ),
-
-                child: const Text(
-                  'Crear Cuenta',
-                ),
-              ),
-
-              const SizedBox(height: 10),
+              
 
               // ==========================
               // RECUPERAR PASSWORD
@@ -220,6 +202,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 20),
             ],
+
           ),
         ),
       ),
