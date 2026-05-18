@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../widgets/auth_text_field.dart';
 import '../viewmodels/login_viewmodel.dart';
-
 import 'home_page.dart';
+
+import 'package:imprenta_fuentes/core/utils/rut_validator.dart';
+import 'package:imprenta_fuentes/core/utils/password_validator.dart';
 
 
 class LoginPage extends StatefulWidget {
@@ -20,24 +22,7 @@ class _LoginPageState extends State<LoginPage> {
   final _rutController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  // ==========================
-  // VALIDACIÓN RUT
-  // ==========================
-  String? _validateRut(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Por favor, ingresa tu RUT';
-    }
-
-    if (value.length < 8) {
-      return 'El RUT debe tener al menos 8 caracteres';
-    }
-
-    return null;
-  }
-
-  // ==========================
-  // LOGIN
-  // ==========================
+ 
   void _onLogin(LoginViewModel vm) async {
     if (_formKey.currentState!.validate()) {
       final inputRut = _rutController.text.trim();
@@ -70,10 +55,10 @@ class _LoginPageState extends State<LoginPage> {
           // 1. Instanciamos el Provider
           final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
 
-// 2. Rescatamos tu rol de Administrador
+
           final role = loginViewModel.currentUser?.role ?? 'Operario';
 
-// 3. Navegamos a la HomePage pasando tu rol real
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -128,9 +113,8 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const SizedBox(height: 20),
 
-              // ==========================
               // LOGO
-              // ==========================
+              
               Image.asset(
                 'assets/images/ImprentaFuentes.png',
                 height: 140,
@@ -139,34 +123,32 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 40),
 
-              // ==========================
               // RUT
-              // ==========================
+              
               AuthTextField(
                 controller: _rutController,
 
                 label:
                     'RUT (con guión y dígito verificador)',
 
-                validator: _validateRut,
+                validator: RutValidator.validate,
               ),
 
               const SizedBox(height: 20),
 
-              // ==========================
               // PASSWORD
-              // ==========================
+        
               AuthTextField(
                 controller: _passwordController,
                 label: 'Contraseña',
                 isPassword: true,
+                validator: PasswordValidator.validate,
               ),
 
               const SizedBox(height: 40),
 
-              // ==========================
               // BOTÓN LOGIN
-              // ==========================
+
               vm.isLoading
                   ? const CircularProgressIndicator()
                   : ElevatedButton(
@@ -179,16 +161,8 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 15),
 
-              // ==========================
-              // REGISTRO
-              // ==========================
-              
-
-              
-
-              // ==========================
               // RECUPERAR PASSWORD
-              // ==========================
+
               TextButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context)

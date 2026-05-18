@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:imprenta_fuentes/features/users/data/datasource/user_profile_mock_datasource.dart';
-import 'package:imprenta_fuentes/features/users/data/dtos/user_profile_dto.dart';
+import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
+import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
+
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
+import 'package:imprenta_fuentes/features/security/presentation/viewmodels/permissions_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
+import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
+
+
+import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
+import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
+
 
 class HomePage extends StatelessWidget {
   final String role;
@@ -62,7 +74,7 @@ class HomePage extends StatelessWidget {
         ],
       ),
 
-      // 3. ¡Adiós FutureBuilder y MockDatasource! Pasamos directo al diseño
+      
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -115,11 +127,26 @@ class HomePage extends StatelessWidget {
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                   ),
-                  onTap: () {
-                    Navigator.pushNamed(
+                 onTap: () {
+  
+                    final datasource = UserFirestoreDatasource();
+                    final repository = UserProfileRepositoryImpl(datasource: datasource);
+
+                    
+                    Navigator.push(
                       context,
-                      '/gestion_usuarios',
-                      arguments: adminRut,
+                      MaterialPageRoute(
+                        builder: (_) => ChangeNotifierProvider(
+                          create: (_) => UsersViewModel(
+                            repository: repository,
+                            editUseCase: EditUserProfileUseCase(repository),
+                            deactivateUseCase: DeactivateUserProfileUseCase(repository), 
+                            deleteUseCase: DeleteUserProfileUseCase(repository),         
+                            
+                          ),
+                          child: GestionUsuariosPage(adminRut: adminRut),
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -130,10 +157,19 @@ class HomePage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const PermissionsPage(), // Asumo que tienes esta vista
+                      builder: (_) => ChangeNotifierProvider(
+        
+                        create: (_) => PermissionsViewModel(
+                          PermissionsRepositoryImpl(
+                            PermissionsRemoteDatasource()
+                          )
+                        ), 
+                        child: const PermissionsPage(),
+                      ),
                     ),
                   );
                 },
+
                 icon: const Icon(
                   Icons.shield_outlined,
                 ),
