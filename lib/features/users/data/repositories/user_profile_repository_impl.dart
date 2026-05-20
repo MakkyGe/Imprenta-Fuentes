@@ -16,6 +16,11 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         .trim()
         .toUpperCase();
   }
+  @override
+  Future<int> getActiveAdminsCount() async {
+    
+    return await datasource.getActiveAdminsCount(); 
+  }
 
   @override
   Future<void> createUserProfile(

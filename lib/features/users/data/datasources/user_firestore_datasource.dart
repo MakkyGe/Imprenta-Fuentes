@@ -34,6 +34,16 @@ class UserFirestoreDatasource {
     });
   }
 
+  Future<int> getActiveAdminsCount() async {
+  final snapshot = await _db.collection(_collection)
+      .where('rol', isEqualTo: 'Administrador')
+      .where('isActive', isEqualTo: true)
+      .where('isDeleted', isEqualTo: false)
+      .get();
+      
+  return snapshot.docs.length; 
+}
+
   UserProfile _fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return UserProfile(
@@ -61,4 +71,7 @@ class UserFirestoreDatasource {
         'isActive': profile.isActive,
         'isDeleted': profile.isDeleted,
       };
+  
+
+
 }

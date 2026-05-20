@@ -30,4 +30,5 @@ abstract class UserProfileRepository {
 
   // Buscar usuario por RUT
   Future<UserProfile?> getProfileByRut(String rut);
+  Future<int> getActiveAdminsCount();
 }

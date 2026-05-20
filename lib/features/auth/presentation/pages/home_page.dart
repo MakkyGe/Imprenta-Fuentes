@@ -4,6 +4,7 @@ import 'package:imprenta_fuentes/features/security/data/repositories/permissions
 
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
 import 'package:imprenta_fuentes/features/security/presentation/viewmodels/permissions_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
@@ -131,6 +132,7 @@ class HomePage extends StatelessWidget {
   
                     final datasource = UserFirestoreDatasource();
                     final repository = UserProfileRepositoryImpl(datasource: datasource);
+                    final auditDatasource = AuditFirestoreDatasource();
 
                     
                     Navigator.push(
@@ -139,9 +141,9 @@ class HomePage extends StatelessWidget {
                         builder: (_) => ChangeNotifierProvider(
                           create: (_) => UsersViewModel(
                             repository: repository,
-                            editUseCase: EditUserProfileUseCase(repository),
+                            editUseCase: EditUserProfileUseCase(repository, auditDatasource),
                             deactivateUseCase: DeactivateUserProfileUseCase(repository), 
-                            deleteUseCase: DeleteUserProfileUseCase(repository),         
+                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),         
                             
                           ),
                           child: GestionUsuariosPage(adminRut: adminRut),
