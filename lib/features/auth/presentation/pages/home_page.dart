@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/auth_listener.dart';
 import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
 import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
 
@@ -11,14 +12,12 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
 
-
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
 
-
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   final String role;
 
   const HomePage({
@@ -26,7 +25,23 @@ class HomePage extends StatelessWidget {
     required this.role,
   });
 
- @override
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+
+    
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      listenToPermissionChanges(context);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     // 1. Llamamos a nuestro Provider para obtener al usuario REAL de Firebase
     final loginViewModel = Provider.of<LoginViewModel>(context);
@@ -74,8 +89,6 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-
-      
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -128,13 +141,11 @@ class HomePage extends StatelessWidget {
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                   ),
-                 onTap: () {
-  
+                  onTap: () {
                     final datasource = UserFirestoreDatasource();
                     final repository = UserProfileRepositoryImpl(datasource: datasource);
                     final auditDatasource = AuditFirestoreDatasource();
 
-                    
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -142,9 +153,8 @@ class HomePage extends StatelessWidget {
                           create: (_) => UsersViewModel(
                             repository: repository,
                             editUseCase: EditUserProfileUseCase(repository, auditDatasource),
-                            deactivateUseCase: DeactivateUserProfileUseCase(repository), 
-                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),         
-                            
+                            deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
                           ),
                           child: GestionUsuariosPage(adminRut: adminRut),
                         ),
@@ -160,18 +170,16 @@ class HomePage extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChangeNotifierProvider(
-        
                         create: (_) => PermissionsViewModel(
                           PermissionsRepositoryImpl(
-                            PermissionsRemoteDatasource()
-                          )
-                        ), 
+                            PermissionsRemoteDatasource(),
+                          ),
+                        ),
                         child: const PermissionsPage(),
                       ),
                     ),
                   );
                 },
-
                 icon: const Icon(
                   Icons.shield_outlined,
                 ),

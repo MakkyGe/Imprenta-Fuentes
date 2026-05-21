@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/register_viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
 
+import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.dart';
 class GestionUsuariosPage extends StatefulWidget {
   final String adminRut;
 
@@ -160,11 +163,20 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
         backgroundColor: const Color(0xFF1A5276),
         foregroundColor: Colors.white,
         onPressed: () async {
-          await Navigator.pushNamed(
+          final userProfileRepo = context.read<UsersViewModel>().repository; 
+
+          await Navigator.push(
             context,
-            '/register',
-            arguments: widget.adminRut,
+            MaterialPageRoute(
+              builder: (routeContext) => ChangeNotifierProvider(
+                create: (_) => RegisterViewModel(
+                  createUserProfileUseCase: CreateUserProfileUseCase(userProfileRepo),
+                ),
+                child: const RegisterPage(),
+              ),
+            ),
           );
+          
           if (context.mounted) {
             context.read<UsersViewModel>().loadUsers();
           }
@@ -194,7 +206,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
               Navigator.pop(ctx);
               final err = await vm.deleteUser(user.rut, widget.adminRut);
               
-              // 🔴 CAMBIO CLAVE: Chequeo explícito usando el BuildContext de la página principal
               if (!context.mounted) return;
 
               if (err != null) {

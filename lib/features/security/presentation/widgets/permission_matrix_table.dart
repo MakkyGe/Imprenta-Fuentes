@@ -4,6 +4,7 @@ import '../../domain/entities/role_permission.dart';
 class PermissionMatrixTable extends StatelessWidget {
   final List<RolePermission> permissions;
   final String selectedRole;
+  final bool isSaving; // <-- NUEVO: Estado global de carga (Cargando)
   final void Function(String modulo, String action, bool value) onToggle;
 
   const PermissionMatrixTable({
@@ -11,6 +12,7 @@ class PermissionMatrixTable extends StatelessWidget {
     required this.permissions,
     required this.selectedRole,
     required this.onToggle,
+    this.isSaving = false, // Por defecto no está cargando
   });
 
   static const _actions = ['Crear', 'Leer', 'Editar', 'Eliminar'];
@@ -27,6 +29,7 @@ class PermissionMatrixTable extends StatelessWidget {
                 permission: permission,
                 role: selectedRole,
                 actions: _actions,
+                isSaving: isSaving, // <-- Propagación del estado
                 onToggle: onToggle,
               )),
           const SizedBox(height: 8),
@@ -105,12 +108,14 @@ class _ModuleRow extends StatelessWidget {
   final RolePermission permission;
   final String role;
   final List<String> actions;
+  final bool isSaving; // <-- NUEVO
   final void Function(String, String, bool) onToggle;
 
   const _ModuleRow({
     required this.permission,
     required this.role,
     required this.actions,
+    required this.isSaving,
     required this.onToggle,
   });
 
@@ -137,7 +142,6 @@ class _ModuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Para cada acción, verificamos si hay conflicto usando la lógica del dominio
     bool isActionBlocked(String action) {
       final testPermission = RolePermission(
         rol: permission.rol,
@@ -226,7 +230,10 @@ class _ModuleRow extends StatelessWidget {
                     action: action,
                     value: blocked ? false : currentValue,
                     isBlocked: blocked,
-                    onChanged: blocked ? null : (val) => onToggle(permission.modulo, action, val),
+                    isLoading: isSaving, // <-- Asignación de estado
+                    onChanged: (blocked || isSaving) 
+                        ? null 
+                        : (val) => onToggle(permission.modulo, action, val),
                   ),
                 );
               }).toList(),
@@ -242,12 +249,14 @@ class _ActionCell extends StatelessWidget {
   final String action;
   final bool value;
   final bool isBlocked;
+  final bool isLoading; // <-- NUEVO
   final ValueChanged<bool>? onChanged;
 
   const _ActionCell({
     required this.action,
     required this.value,
     required this.isBlocked,
+    required this.isLoading,
     required this.onChanged,
   });
 
@@ -264,19 +273,34 @@ class _ActionCell extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Transform.scale(
-          scale: 0.78,
-          child: Switch(
-            value: isBlocked ? false : value,
-            onChanged: onChanged,
-            activeThumbColor: Colors.white,
-            activeTrackColor: _activeColor,
-            inactiveThumbColor: isBlocked ? const Color(0xFFE5E7EB) : const Color(0xFFD1D5DB),
-            inactiveTrackColor: isBlocked ? const Color(0xFFF3F4F6) : const Color(0xFFE5E7EB),
-            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-              if (isBlocked) return const Color(0xFFE5E7EB);
-              return Colors.transparent;
-            }),
+        // ESTADOS DE JIRA: Manejo del elemento visual interactivo
+        SizedBox(
+          height: 38, // Mantiene la misma altura para evitar saltos bruscos en la UI
+          child: Center(
+            child: isLoading
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(_activeColor),
+                    ),
+                  )
+                : Transform.scale(
+                    scale: 0.78,
+                    child: Switch(
+                      value: isBlocked ? false : value,
+                      onChanged: onChanged, // Inactivo si es null (bloqueado o guardando)
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: _activeColor,
+                      inactiveThumbColor: isBlocked ? const Color(0xFFE5E7EB) : const Color(0xFFD1D5DB),
+                      inactiveTrackColor: isBlocked ? const Color(0xFFF3F4F6) : const Color(0xFFE5E7EB),
+                      trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                        if (isBlocked) return const Color(0xFFE5E7EB);
+                        return Colors.transparent;
+                      }),
+                    ),
+                  ),
           ),
         ),
         Text(
@@ -284,7 +308,9 @@ class _ActionCell extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: isBlocked ? const Color(0xFFD1D5DB) : (value ? _activeColor : const Color(0xFF9CA3AF)),
+            color: isBlocked 
+                ? const Color(0xFFD1D5DB) 
+                : (value && !isLoading ? _activeColor : const Color(0xFF9CA3AF)),
           ),
         ),
       ],

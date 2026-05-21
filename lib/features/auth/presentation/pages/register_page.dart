@@ -46,6 +46,7 @@ class _RegisterPageState extends State<RegisterPage> {
         _showSnackBar('Las contraseñas no coinciden', isError: true);
         return;
       }
+      
 
       // Estampa de Auditoría: Simulamos el RUT del administrador que está registrando.
       // En producción, este valor vendría de la sesión del administrador logueado.
@@ -116,9 +117,20 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: 15),
               AuthTextField(
                 controller: _passwordController, 
-                label: 'Contraseña (8 o más caracteres)', 
+                label: 'Contraseña (8 o más caracteres y una mayúscula)', 
                 isPassword: true,
-                validator: (val) => val == null || val.length < 8 ? 'Contraseña muy corta' : null,
+                validator: (val) {
+                  if (val == null || val.isEmpty) {
+                    return 'Por favor, ingresa una contraseña';
+                  }
+                  if (val.length < 8) {
+                    return 'La contraseña debe tener al menos 8 caracteres';
+                  }
+                  if (!RegExp(r'[A-Z]').hasMatch(val)) {
+                    return 'Debe incluir al menos una letra mayúscula';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 15),
               AuthTextField(
