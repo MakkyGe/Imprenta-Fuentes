@@ -10,6 +10,8 @@ import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_r
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
 
 
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
@@ -159,15 +161,16 @@ class HomePage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ChangeNotifierProvider(
-        
-                        create: (_) => PermissionsViewModel(
-                          PermissionsRepositoryImpl(
-                            PermissionsRemoteDatasource()
-                          )
-                        ), 
-                        child: const PermissionsPage(),
-                      ),
+                      builder: (_) {
+                        final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
+                        return ChangeNotifierProvider(
+                          create: (_) => PermissionsViewModel(
+                            GetPermissionsByRoleUseCase(permissionsRepo),
+                            UpdateRolePermissionUseCase(permissionsRepo),
+                          ), 
+                          child: const PermissionsPage(),
+                        );
+                      },
                     ),
                   );
                 },

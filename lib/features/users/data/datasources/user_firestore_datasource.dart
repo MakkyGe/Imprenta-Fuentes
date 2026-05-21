@@ -7,7 +7,7 @@ class UserFirestoreDatasource {
   Future<List<UserProfile>> getAllProfiles() async {
     final snapshot = await _db
         .collection(_collection)
-        .where('isDeleted', isEqualTo: false)
+        .where('isActive', isEqualTo: true)
         .get();
     return snapshot.docs.map((doc) => _fromDoc(doc)).toList();
   }
@@ -21,6 +21,11 @@ class UserFirestoreDatasource {
         .get();
     if (snapshot.docs.isEmpty) return null;
     return _fromDoc(snapshot.docs.first);
+  }
+
+  Future<bool> profileExists(String rut) async {
+    final doc = await _db.collection(_collection).doc(rut).get();
+    return doc.exists;
   }
 
   Future<void> saveProfile(UserProfile profile) async {
