@@ -13,14 +13,11 @@ class UserFirestoreDatasource {
   }
 
   Future<UserProfile?> getProfileByRut(String rut) async {
-    final snapshot = await _db
-        .collection(_collection)
-        .where('rut', isEqualTo: rut)
-        .where('isDeleted', isEqualTo: false)
-        .limit(1)
-        .get();
-    if (snapshot.docs.isEmpty) return null;
-    return _fromDoc(snapshot.docs.first);
+    final doc = await _db.collection(_collection).doc(rut).get();
+    if (!doc.exists) return null;
+    final data = doc.data() as Map<String, dynamic>;
+    if (data['isDeleted'] == true) return null;
+    return _fromDoc(doc);
   }
 
   Future<bool> profileExists(String rut) async {

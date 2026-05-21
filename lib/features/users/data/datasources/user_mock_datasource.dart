@@ -11,7 +11,7 @@ class UserMockDatasource {
       rol: 'Administrador',
       fechaCreacion: DateTime.now(),
       creadoPorUserId: 'sistema',
-      password: 'password123',
+      password: '',
       isActive: true,
     ),
     UserProfile(
@@ -66,7 +66,6 @@ class UserMockDatasource {
     await Future.delayed(const Duration(milliseconds: 500));
     final index = _mockProfiles.indexWhere((p) => p.rut == rut);
     if (index != -1) {
-      
       final current = _mockProfiles[index];
       _mockProfiles[index] = UserProfile(
         rut: current.rut,
