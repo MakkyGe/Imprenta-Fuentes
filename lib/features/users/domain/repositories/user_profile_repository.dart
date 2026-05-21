@@ -1,18 +1,34 @@
 import '../entities/user_profile.dart';
 
 abstract class UserProfileRepository {
-  // Promete crear un nuevo perfil de usuario en el sistema
-  Future<void> createUserProfile(UserProfile userProfile);
+  // Obtener todos los perfiles
+  Future<List<UserProfile>> getUsersProfile();
 
-  // Promete editar los datos permitidos de un perfil existente
-  Future<void> editUserProfile(UserProfile userProfile);
+  // Crear usuario
+  Future<void> createUserProfile(
+    UserProfile userProfile,
+    String adminRut,
+  );
 
-  // Promete desactivar el acceso inmediato del usuario mediante su RUT
-  Future<void> deactivateUserProfile(String rut);
+  // Editar usuario
+  Future<void> editUserProfile(
+    UserProfile userProfile,
+    String adminRut,
+  );
 
-  // Promete realizar la eliminación (borrado lógico) mediante su RUT
-  Future<void> deleteUserProfile(String rut);
+  // Desactivar usuario
+  Future<void> deactivateUserProfile(
+    String rut,
+    String adminRut,
+  );
 
-  // Promete buscar y devolver un perfil de usuario usando su RUT
+  // Eliminar usuario (borrado lógico)
+  Future<void> deleteUserProfile(
+    String rut,
+    String adminRut,
+  );
+
+  // Buscar usuario por RUT
   Future<UserProfile?> getProfileByRut(String rut);
+  Future<int> getActiveAdminsCount();
 }

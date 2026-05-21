@@ -1,46 +1,299 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-// Capa de Datos (Data)
-import 'package:imprenta_fuentes/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:imprenta_fuentes/features/auth/data/datasources/auth_firebase_datasource.dart';
 import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository_impl.dart';
-
-// Capa de Presentación (Presentation)
-import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
-import 'package:imprenta_fuentes/features/auth/presentation/pages/register_page.dart';
-import 'package:imprenta_fuentes/features/auth/presentation/pages/home_page.dart';
-
-// Capa Users
-import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter/material.dart';
+
+import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart'; 
 import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
+import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
+import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
+import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:imprenta_fuentes/firebase_options.dart';
 
-void main() {
-  // 1. Instanciar las dependencias antes de lanzar la App
-  // Esto permite que el flujo de datos sea: Datasource -> Repository -> ViewModel
-  final authDatasource = AuthMockDatasource();
-  final authRepository = AuthRepositoryImpl(authDatasource);
 
-  final userDatasource = UserMockDatasource();
-  final userRepository = UserProfileRepositoryImpl(datasource: userDatasource);
+void main() async { // 1. Agregamos el 'async' aquí
+  // 2. Esta línea es obligatoria para que Flutter no choque con el sistema
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 3. Esperamos a que Firebase se encienda
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   runApp(
     MultiProvider(
       providers: [
-        // 2. Inyectar el repositorio en el ViewModel
         ChangeNotifierProvider(
-          create: (_) => LoginViewModel(authRepository: authRepository),
+          create: (_) => LoginViewModel(
+            authRepository: AuthRepositoryImpl(
+              datasource: AuthFirebaseDatasource(),
+            ),
+          ),
         ),
-        // Proveedor del ViewModel de Admin
         ChangeNotifierProvider(
-          create: (_) => AdminProfileViewModel(repository: userRepository),
+          create: (_) => AdminProfileViewModel(
+            repository: UserProfileRepositoryImpl(
+              datasource: UserFirestoreDatasource(),
+            ),
+            authDatasource: AuthFirebaseDatasource(),
+          ),
         ),
       ],
-      child: const MyApp(),
+      child: const MyApp(), // Asegúrate de que MyApp no tenga el 'const' si te da error
     ),
   );
+}
+
+class HomePage extends StatelessWidget {
+  final String role;
+
+  const HomePage({
+    super.key,
+    required this.role,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final String adminRut =
+        (ModalRoute.of(context)?.settings.arguments as String?) ??
+            '12345678-9';
+                
+            
+    
+    
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Panel de Control',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        backgroundColor: const Color(0xFF1A5276),
+        foregroundColor: Colors.white,
+        automaticallyImplyLeading: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12.0),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'RUT: $adminRut',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      body: FutureBuilder<UserProfile?>(
+        future: UserMockDatasource().getProfileByRut(adminRut),
+
+        builder: (context, snapshot) {
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          final userSession = snapshot.data;
+
+          final bool isAdministrator =
+              userSession?.rol == 'Administrador';
+
+          return Padding(
+            padding: const EdgeInsets.all(20.0),
+
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+              children: [
+                const SizedBox(height: 10),
+
+                Text(
+                  '¡Bienvenido, ${userSession?.nombre ?? "Usuario"}!',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                Text(
+                  'Rol asignado: ${userSession?.rol ?? role}',
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+
+                if (isAdministrator) ...[
+                  Card(
+                    elevation: 2,
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(12),
+                    ),
+
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.people_alt_rounded,
+                        color: Color(0xFF1A5276),
+                        size: 32,
+                      ),
+
+                      title: const Text(
+                        'Gestión de Usuarios',
+                        style: TextStyle(
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+
+                      subtitle: const Text(
+                        'Administrar, editar y dar de baja perfiles de operarios.',
+                      ),
+
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                      ),
+
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          '/gestion_usuarios',
+                          arguments: adminRut,
+                        );
+                      },
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const PermissionsPage(),
+                        ),
+                      );
+                    },
+
+                    icon: const Icon(
+                      Icons.shield_outlined,
+                    ),
+
+                    label: const Text(
+                      'Seguridad y Permisos',
+                    ),
+                  ),
+                ] else ...[
+                  Card(
+                    color: Colors.amber.shade50,
+                    elevation: 0,
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(12),
+
+                      side: BorderSide(
+                        color: Colors.amber.shade200,
+                      ),
+                    ),
+
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.all(16.0),
+
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            color: Colors.amber,
+                            size: 28,
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          Expanded(
+                            child: Text(
+                              'Módulos de gestión restringidos. Tu nivel de acceso actual no te permite auditar ni modificar cuentas de usuarios.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
+                const Spacer(),
+
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushReplacementNamed(
+                      context,
+                      '/login',
+                    );
+                  },
+
+                  icon: const Icon(
+                    Icons.logout_rounded,
+                  ),
+
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        Theme.of(context)
+                            .colorScheme
+                            .errorContainer,
+
+                    foregroundColor:
+                        Theme.of(context)
+                            .colorScheme
+                            .error,
+                  ),
+
+                  label: const Text(
+                    'Cerrar Sesión Activa',
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -49,35 +302,18 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Imprenta Fuentes',
+      title: 'Imprenta Fuentes App',
       debugShowCheckedModeBanner: false,
-
-      // Configuración estética (Material 3 y Colores)
       theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A5276)),
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1A5276),
-          brightness: Brightness.light,
-        ),
-
-        // Estilo global para los botones del sistema
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
       ),
-
-      // Definición de rutas y página de inicio
-      home: const LoginPage(),
+      // Esta es la pantalla que aparecerá apenas abras la app
+      initialRoute: '/login', 
       routes: {
         '/login': (context) => const LoginPage(),
-        '/register': (context) => const RegisterPage(),
-        '/home': (context) => const HomePage(),
-        '/admin_profile': (context) => const AdminProfilePage(),
+        '/home': (context) => const HomePage(role: 'Operario'),
+        '/gestion_usuarios': (context) => const AdminProfilePage(),
       },
     );
   }

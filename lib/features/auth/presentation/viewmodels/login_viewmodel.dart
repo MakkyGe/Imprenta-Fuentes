@@ -13,10 +13,8 @@ class LoginViewModel extends ChangeNotifier {
   UserEntity? _currentUser;
   UserEntity? get currentUser => _currentUser;
 
-  /// Método de login que utiliza el repositorio y maneja las excepciones
-  /// del MockDatasource (como el bloqueo de 15 minutos).
+  
   Future<String?> login(String rut, String password) async {
-    // Validaciones rápidas antes de llamar al repositorio
     if (rut.isEmpty) return "El RUT es obligatorio";
     if (password.isEmpty) return "La contraseña es obligatoria";
 
@@ -24,36 +22,30 @@ class LoginViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Llamada al repositorio (que a su vez llama al MockDatasource)
+
       final user = await authRepository.login(rut, password);
 
+      
+      if (!user.isActive) {
+        throw Exception('Su cuenta actualmente se encuentra inactiva');
+      }
+
+      
       _currentUser = user;
       _isLoading = false;
       notifyListeners();
-      return null; // Éxito total
+      return null;
+      
     } catch (e) {
       _isLoading = false;
       notifyListeners();
 
-      // Limpiamos el mensaje "Exception: " para mostrar solo el texto al usuario
-      return e.toString().replaceAll('Exception: ', '');
+      String errorMessage = e.toString().replaceAll('Exception: ', '');
+      if (errorMessage.contains('user-not-found')) errorMessage = "Usuario no registrado";
+      if (errorMessage.contains('wrong-password')) errorMessage = "Contraseña incorrecta";
+
+      return errorMessage;
     }
   }
-
-  Future<void> register(
-    String rut,
-    String nombre,
-    String correo,
-    String pass1,
-    String pass2,
-  ) async {
-    _isLoading = true;
-    notifyListeners();
-
-    // Simulación delay
-    await Future.delayed(const Duration(seconds: 2));
-
-    _isLoading = false;
-    notifyListeners();
-  }
 }
+
