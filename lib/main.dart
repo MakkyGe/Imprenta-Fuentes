@@ -5,6 +5,8 @@ import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_vie
 import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/presentation/viewmodels/profile_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/get_my_profile_usecase.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
@@ -42,6 +44,15 @@ void main() async { // 1. Agregamos el 'async' aquí
               datasource: UserFirestoreDatasource(),
             ),
             authDatasource: AuthFirebaseDatasource(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileViewModel(
+            getMyProfileUseCase: GetMyProfileUseCase(
+              UserProfileRepositoryImpl(
+                datasource: UserFirestoreDatasource(),
+              ),
+            ),
           ),
         ),
       ],

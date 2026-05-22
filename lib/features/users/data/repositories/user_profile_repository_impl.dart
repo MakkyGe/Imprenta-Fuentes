@@ -123,4 +123,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   Future<List<UserProfile>> getUsersProfile() async {
     return await datasource.getAllProfiles();
   }
+
+  @override
+  Future<bool> profileExists(String rut) async {
+    final normalizedRut = _normalizeRut(rut);
+    return await datasource.profileExists(normalizedRut);
+  }
 }

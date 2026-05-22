@@ -12,6 +12,11 @@ class CreateUserProfileUseCase {
       throw Exception('El nombre del usuario no puede estar vacío.');
     }
     
+    final exists = await repository.profileExists(userProfile.rut);
+    if (exists) {
+      throw Exception('Este RUT ya está registrado');
+    }
+    
     return await repository.createUserProfile(userProfile, adminRut);
   }
 }
