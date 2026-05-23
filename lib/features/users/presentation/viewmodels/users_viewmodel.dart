@@ -47,11 +47,11 @@ class UsersViewModel extends ChangeNotifier {
   }
 
   // AÑADIDO: Método para interactuar con el formulario de creación
-  Future<String?> createUser(UserProfile user, String adminRut) async {
+  Future<String?> createUser(UserProfile user, String password, String adminRut) async {
     _isLoading = true;
     notifyListeners();
     try {
-      await createUseCase.execute(user, adminRut);
+      await createUseCase.execute(user, password, adminRut);
       await loadUsers(); // Refresca automáticamente la lista tras guardar
       _isLoading = false;
       notifyListeners();

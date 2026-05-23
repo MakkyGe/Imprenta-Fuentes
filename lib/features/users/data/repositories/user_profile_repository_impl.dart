@@ -125,7 +125,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> profileExists(String rut) async {
-    final normalizedRut = _normalizeRut(rut);
-    return await datasource.profileExists(normalizedRut);
+    // Limpiamos los espacios en blanco de los extremos por seguridad y pasamos directo
+    return await datasource.profileExists(rut.trim());
   }
 }

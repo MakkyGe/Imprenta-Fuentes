@@ -12,7 +12,7 @@ class CreateUserProfileUseCase {
 
   /// Ejecuta la creación del perfil en la base de datos real de Firebase.
   /// [adminRut] actúa como la estampa de auditoría de quién creó el registro.
-  Future<void> execute(UserProfile userProfile, String adminRut) async {
+  Future<void> execute(UserProfile userProfile, String password, String adminRut) async {
     // 1. Validaciones básicas
     if (userProfile.nombre.trim().isEmpty) {
       throw Exception('El nombre del usuario no puede estar vacío.');
@@ -34,19 +34,24 @@ class CreateUserProfileUseCase {
     );
 
     try {
-      // 4. Creamos el usuario en Authentication
-      // Usamos el RUT como contraseña inicial por defecto para que el trabajador pueda entrar la primera vez
+
+      String rutLimpio = userProfile.rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+      String cuerpo = rutLimpio.substring(0, rutLimpio.length - 1);
+      String dv = rutLimpio.substring(rutLimpio.length - 1);
+      String rutEstandar = '$cuerpo-$dv';
+      String emailAuth = '$rutEstandar@imprentafuentes.cl';
+      
       UserCredential credential = await FirebaseAuth.instanceFor(app: tempApp)
           .createUserWithEmailAndPassword(
-        email: userProfile.correo, 
-        password: userProfile.rut, 
+        email: emailAuth,
+        password: password, 
       );
 
       final String? newUid = credential.user?.uid;
 
       if (newUid != null) {
         // 5. Guardamos en Firestore
-        await repository.saveProfile(userProfile); 
+        await repository.createUserProfile(userProfile, adminRut); 
       }
     } catch (e) {
       throw Exception('Error al crear usuario: $e');

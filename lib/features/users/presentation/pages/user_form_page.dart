@@ -104,7 +104,7 @@ class _UserFormPageState extends State<UserFormPage> {
       String? error;
 
       if (widget.user == null) {
-        error = await usersVm.createUser(nuevoUsuario, 'admin');
+        error = await usersVm.createUser(nuevoUsuario, _passwordController.text, 'admin');
       } else {
         error = await usersVm.editUser(nuevoUsuario, 'admin');
       }
