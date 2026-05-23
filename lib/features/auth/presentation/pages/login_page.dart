@@ -22,10 +22,20 @@ class _LoginPageState extends State<LoginPage> {
   final _rutController = TextEditingController();
   final _passwordController = TextEditingController();
 
- 
+  // 👇 FUNCIÓN AUXILIAR: Normaliza el RUT al formato estricto Cuerpo-DV (ej: "12345678-9")
+  String _formatRutForLogin(String rawRut) {
+    String clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    if (clean.length < 2) return clean;
+    
+    String body = clean.substring(0, clean.length - 1);
+    String dv = clean.substring(clean.length - 1);
+    return '$body-$dv';
+  }
+
   void _onLogin(LoginViewModel vm) async {
     if (_formKey.currentState!.validate()) {
-      final inputRut = _rutController.text.trim();
+      // 👇 SOLUCIÓN: Formateamos la entrada del usuario antes de enviarla a Firebase
+      final inputRut = _formatRutForLogin(_rutController.text);
 
       final errorMessage = await vm.login(
         inputRut,
@@ -50,21 +60,19 @@ class _LoginPageState extends State<LoginPage> {
 
       // LOGIN CORRECTO
       else {
-        // ADMINISTRADOR
-        if (vm.currentUser?.role == 'Administrador') {
-          // 1. Instanciamos el Provider
+        final currentRole = vm.currentUser?.role;
+
+        // 👇 SOLUCIÓN: Validamos ambas variantes de string para el rol de Administrador
+        if (currentRole == 'Administrador' || currentRole == 'Admin') {
           final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
-
-
           final role = loginViewModel.currentUser?.role ?? 'Operario';
-
 
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder: (context) => HomePage(role: role),
-              ),
-            );
+            ),
+          );
         }
 
         // USUARIO NORMAL
@@ -92,7 +100,6 @@ class _LoginPageState extends State<LoginPage> {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
-
       appBar: AppBar(
         title: const Text(
           'Inicio de Sesión - Imprenta Fuentes',
@@ -107,14 +114,12 @@ class _LoginPageState extends State<LoginPage> {
           key: _formKey,
 
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
 
             children: [
               const SizedBox(height: 20),
 
               // LOGO
-              
               Image.asset(
                 'assets/images/ImprentaFuentes.png',
                 height: 140,
@@ -124,20 +129,15 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 40),
 
               // RUT
-              
               AuthTextField(
                 controller: _rutController,
-
-                label:
-                    'RUT (con guión y dígito verificador)',
-
+                label: 'RUT (con guión y dígito verificador)',
                 validator: RutValidator.validate,
               ),
 
               const SizedBox(height: 20),
 
               // PASSWORD
-        
               AuthTextField(
                 controller: _passwordController,
                 label: 'Contraseña',
@@ -148,12 +148,10 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 40),
 
               // BOTÓN LOGIN
-
               vm.isLoading
                   ? const CircularProgressIndicator()
                   : ElevatedButton(
                       onPressed: () => _onLogin(vm),
-
                       child: const Text(
                         'Ingresar',
                       ),
@@ -162,22 +160,17 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 15),
 
               // RECUPERAR PASSWORD
-
               TextButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
                         'Enlace enviado al correo',
                       ),
-
-                      behavior:
-                          SnackBarBehavior.floating,
+                      behavior: SnackBarBehavior.floating,
                     ),
                   );
                 },
-
                 child: const Text(
                   '¿Olvidaste tu contraseña? Recuperar',
                 ),
@@ -185,7 +178,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 20),
             ],
-
           ),
         ),
       ),

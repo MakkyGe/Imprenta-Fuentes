@@ -53,18 +53,23 @@ class AdminProfileViewModel extends ChangeNotifier {
       if (_isEditingMode) {
         await repository.editUserProfile(profile, password);
       } else {
-        // Crear perfil local Y usuario en Firebase Auth
         await repository.createUserProfile(profile, password);
         await authDatasource.register(profile.rut, password, profile.rol);
       }
+      
+      // ACTUALIZACIÓN DE ESTADO: 
+      // Asignamos el perfil guardado y cambiamos a modo edición 
+      // para que la UI sepa que ahora estamos editando el perfil que acabamos de crear.
       _currentProfile = profile;
       _isEditingMode = true;
+      
       return true;
     } catch (e) {
+      debugPrint("Error al guardar: $e");
       return false;
     } finally {
       _isLoading = false;
-      notifyListeners();
+      notifyListeners(); // Esto le dice a la UI: "Refresca todo ahora"
     }
   }
 
@@ -73,9 +78,10 @@ class AdminProfileViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await repository.deleteUserProfile(rut, 'admin_id');
-      resetForm();
+      resetForm(); // Esto limpia los campos y pone _isEditingMode = false
       return true;
     } catch (e) {
+      debugPrint("Error al eliminar: $e");
       return false;
     } finally {
       _isLoading = false;

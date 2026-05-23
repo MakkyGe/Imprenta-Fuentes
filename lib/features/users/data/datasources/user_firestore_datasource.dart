@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/user_profile.dart';
+
 class UserFirestoreDatasource {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final String _collection = 'usuarios';
@@ -12,15 +13,18 @@ class UserFirestoreDatasource {
     return snapshot.docs.map((doc) => _fromDoc(doc)).toList();
   }
 
+  /// Optimizado: Como el documento usa el RUT como ID, 
+  /// buscamos directamente por documento en lugar de un query .where()
   Future<UserProfile?> getProfileByRut(String rut) async {
-    final snapshot = await _db
-        .collection(_collection)
-        .where('rut', isEqualTo: rut)
-        .where('isDeleted', isEqualTo: false)
-        .limit(1)
-        .get();
-    if (snapshot.docs.isEmpty) return null;
-    return _fromDoc(snapshot.docs.first);
+    final docSnapshot = await _db.collection(_collection).doc(rut).get();
+    
+    if (!docSnapshot.exists) return null;
+    
+    final profile = _fromDoc(docSnapshot);
+    // Verificamos si está eliminado lógicamente
+    if (profile.isDeleted) return null;
+    
+    return profile;
   }
 
   Future<void> saveProfile(UserProfile profile) async {
@@ -35,28 +39,37 @@ class UserFirestoreDatasource {
   }
 
   Future<int> getActiveAdminsCount() async {
-  final snapshot = await _db.collection(_collection)
-      .where('rol', isEqualTo: 'Administrador')
-      .where('isActive', isEqualTo: true)
-      .where('isDeleted', isEqualTo: false)
-      .get();
-      
-  return snapshot.docs.length; 
-}
+    final snapshot = await _db.collection(_collection)
+        .where('rol', isEqualTo: 'Administrador')
+        .where('isActive', isEqualTo: true)
+        .where('isDeleted', isEqualTo: false)
+        .get();
+        
+    return snapshot.docs.length; 
+  }
 
   UserProfile _fromDoc(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    
+    // Control y parseo seguro del campo de fecha para evitar bloqueos por nulidad o mal formato
+    DateTime fechaValida = DateTime.now();
+    if (data['fechaCreacion'] != null) {
+      if (data['fechaCreacion'] is Timestamp) {
+        fechaValida = (data['fechaCreacion'] as Timestamp).toDate();
+      } else if (data['fechaCreacion'] is String) {
+        fechaValida = DateTime.tryParse(data['fechaCreacion']) ?? DateTime.now();
+      }
+    }
+
     return UserProfile(
-      rut: data['rut'] ?? '',
-      nombre: data['nombre'] ?? '',
+      rut: data['rut'] ?? doc.id, // Si no viene el campo rut en el cuerpo, usa el ID del documento
+      nombre: data['nombre'] ?? 'Sin Nombre',
       correo: data['correo'] ?? '',
       cargo: data['cargo'] ?? '',
       rol: data['rol'] ?? '',
       isActive: data['isActive'] ?? true,
       isDeleted: data['isDeleted'] ?? false,
-      fechaCreacion: data['fechaCreacion'] != null 
-          ? (data['fechaCreacion'] as Timestamp).toDate() 
-          : DateTime.now(),
+      fechaCreacion: fechaValida,
       creadoPorUserId: data['creadoPorUserId'] ?? '',
       password: data['password'] ?? '',
     );
@@ -70,8 +83,8 @@ class UserFirestoreDatasource {
         'rol': profile.rol,
         'isActive': profile.isActive,
         'isDeleted': profile.isDeleted,
+        'password': profile.password,
+        'creadoPorUserId': profile.creadoPorUserId,
+        'fechaCreacion': Timestamp.fromDate(profile.fechaCreacion), 
       };
-  
-
-
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
+import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart'; // Importación necesaria para navegar
 
 class GestionUsuariosPage extends StatefulWidget {
   final String adminRut;
@@ -135,7 +136,19 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                           Row(
                                             children: [
                                               TextButton.icon(
-                                                onPressed: () => _showEditDialog(user),
+                                                // 🔄 SOLUCIÓN IMPLEMENTADA: Ahora navega a la página completa pasando el usuario
+                                                onPressed: () async {
+                                                  await Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => UserFormPage(user: user),
+                                                    ),
+                                                  );
+                                                  // Al regresar refrescamos la lista automáticamente
+                                                  if (context.mounted) {
+                                                    context.read<UsersViewModel>().loadUsers();
+                                                  }
+                                                },
                                                 icon: const Icon(Icons.settings, size: 16, color: Colors.blueGrey),
                                                 label: const Text('⚙️ Editar', style: TextStyle(color: Colors.blueGrey)),
                                               ),
@@ -194,7 +207,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
               Navigator.pop(ctx);
               final err = await vm.deleteUser(user.rut, widget.adminRut);
               
-              // 🔴 CAMBIO CLAVE: Chequeo explícito usando el BuildContext de la página principal
               if (!context.mounted) return;
 
               if (err != null) {
@@ -206,102 +218,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
             child: const Text('ELIMINAR'),
           ),
         ],
-      ),
-    );
-  }
-
-  void _showEditDialog(UserProfile user) {
-    final nombreController = TextEditingController(text: user.nombre);
-    final correoController = TextEditingController(text: user.correo);
-    final vm = context.read<UsersViewModel>(); 
-    final messenger = ScaffoldMessenger.of(context);
-    
-    String cargoSeleccionado = user.cargo;
-    String rolSeleccionado = user.rol;
-    bool isActive = user.isActive;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (dialogCtx, setDialogState) => AlertDialog(
-          title: Text('Editar: ${user.nombre}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nombreController,
-                  decoration: const InputDecoration(labelText: 'Nombre'),
-                ),
-                TextField(
-                  controller: correoController,
-                  decoration: const InputDecoration(labelText: 'Correo'),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: cargoSeleccionado, 
-                  decoration: const InputDecoration(labelText: 'Cargo'),
-                  items: const [
-                    DropdownMenuItem(value: 'Administrador', child: Text('Administrador')),
-                    DropdownMenuItem(value: 'Jefe', child: Text('Jefe')),
-                    DropdownMenuItem(value: 'Operario', child: Text('Operario')),
-                  ],
-                  onChanged: (val) => setDialogState(() => cargoSeleccionado = val!),
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: rolSeleccionado, 
-                  decoration: const InputDecoration(labelText: 'Rol de Sistema'),
-                  items: const [
-                    DropdownMenuItem(value: 'Administrador', child: Text('Administrador')),
-                    DropdownMenuItem(value: 'Jefe', child: Text('Jefe')),
-                    DropdownMenuItem(value: 'Operario', child: Text('Operario')),
-                  ],
-                  onChanged: (val) => setDialogState(() => rolSeleccionado = val!),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Estado de Cuenta:'),
-                    Switch(
-                      value: isActive,
-                      onChanged: (val) => setDialogState(() => isActive = val),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('CANCELAR'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.pop(ctx);
-                final updatedUser = user.copyWith(
-                  nombre: nombreController.text,
-                  correo: correoController.text,
-                  cargo: cargoSeleccionado,
-                  rol: rolSeleccionado,
-                  isActive: isActive,
-                );
-                
-                final err = await vm.editUser(updatedUser, widget.adminRut);
-                
-                if (!context.mounted) return;
-
-                if (err != null) {
-                  _showSafeSnackBar(messenger, err, isError: true);
-                } else {
-                  _showSafeSnackBar(messenger, 'Usuario editado exitosamente.', isError: false);
-                }
-              },
-              child: const Text('GUARDAR'),
-            ),
-          ],
-        ),
       ),
     );
   }

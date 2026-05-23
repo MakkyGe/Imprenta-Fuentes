@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
 import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
-
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
 import 'package:imprenta_fuentes/features/security/presentation/viewmodels/permissions_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
@@ -10,13 +9,13 @@ import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_r
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
-
-
+// --- AÑADIDO: Importación del caso de uso de creación ---
+import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
+import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
-
 
 class HomePage extends StatelessWidget {
   final String role;
@@ -26,15 +25,17 @@ class HomePage extends StatelessWidget {
     required this.role,
   });
 
- @override
+  @override
   Widget build(BuildContext context) {
-    // 1. Llamamos a nuestro Provider para obtener al usuario REAL de Firebase
     final loginViewModel = Provider.of<LoginViewModel>(context);
     final userSession = loginViewModel.currentUser;
 
-    // 2. Asignamos las variables dinámicas
     final String adminRut = userSession?.rut ?? 'Sin RUT';
     final bool isAdministrator = userSession?.role == 'Administrador';
+
+    final datasource = UserFirestoreDatasource();
+    final repository = UserProfileRepositoryImpl(datasource: datasource);
+    final auditDatasource = AuditFirestoreDatasource();
 
     return Scaffold(
       appBar: AppBar(
@@ -61,7 +62,6 @@ class HomePage extends StatelessWidget {
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                // ¡Aquí mostrará tu RUT de Firebase!
                 child: Text(
                   'RUT: $adminRut',
                   style: const TextStyle(
@@ -74,16 +74,12 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-
-      
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-
-            // ¡Aquí mostrará tu nombre real!
             Text(
               '¡Bienvenido, ${userSession?.role ?? "Usuario"}!',
               style: const TextStyle(
@@ -91,8 +87,6 @@ class HomePage extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
-            // ¡Aquí mostrará tu rol real!
             Text(
               'Rol asignado: ${userSession?.role ?? "Sin Rol"}',
               style: const TextStyle(
@@ -100,9 +94,7 @@ class HomePage extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-
             const SizedBox(height: 30),
-
             if (isAdministrator) ...[
               Card(
                 elevation: 2,
@@ -117,24 +109,16 @@ class HomePage extends StatelessWidget {
                   ),
                   title: const Text(
                     'Gestión de Usuarios',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
-                    'Administrar, editar y dar de baja perfiles de operarios.',
+                    'Administrar, editar y dar de baja perfiles.',
                   ),
                   trailing: const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                   ),
-                 onTap: () {
-  
-                    final datasource = UserFirestoreDatasource();
-                    final repository = UserProfileRepositoryImpl(datasource: datasource);
-                    final auditDatasource = AuditFirestoreDatasource();
-
-                    
+                  onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -142,10 +126,10 @@ class HomePage extends StatelessWidget {
                           create: (_) => UsersViewModel(
                             repository: repository,
                             editUseCase: EditUserProfileUseCase(repository, auditDatasource),
-                            deactivateUseCase: DeactivateUserProfileUseCase(repository), 
-                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),         
-                            
-                          ),
+                            deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
+                            createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
+                          )..loadUsers(),
                           child: GestionUsuariosPage(adminRut: adminRut),
                         ),
                       ),
@@ -153,31 +137,49 @@ class HomePage extends StatelessWidget {
                   },
                 ),
               ),
+              const SizedBox(height: 10),
+              
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChangeNotifierProvider(
+                        create: (_) => UsersViewModel(
+                          repository: repository,
+                          editUseCase: EditUserProfileUseCase(repository, auditDatasource),
+                          deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                          deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
+                          createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
+                        ),
+                        child: const UserFormPage(), 
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.person_add),
+                label: const Text('Registrar Nuevo Usuario'),
+              ),
               const SizedBox(height: 16),
+              
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChangeNotifierProvider(
-        
                         create: (_) => PermissionsViewModel(
                           PermissionsRepositoryImpl(
-                            PermissionsRemoteDatasource()
-                          )
-                        ), 
+                            PermissionsRemoteDatasource(),
+                          ),
+                        ),
                         child: const PermissionsPage(),
                       ),
                     ),
                   );
                 },
-
-                icon: const Icon(
-                  Icons.shield_outlined,
-                ),
-                label: const Text(
-                  'Seguridad y Permisos',
-                ),
+                icon: const Icon(Icons.shield_outlined),
+                label: const Text('Seguridad y Permisos'),
               ),
             ] else ...[
               Card(
@@ -185,9 +187,7 @@ class HomePage extends StatelessWidget {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: Colors.amber.shade200,
-                  ),
+                  side: BorderSide(color: Colors.amber.shade200),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -202,10 +202,7 @@ class HomePage extends StatelessWidget {
                       const Expanded(
                         child: Text(
                           'Módulos de gestión restringidos. Tu nivel de acceso actual no te permite auditar ni modificar cuentas de usuarios.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.black87,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.black87),
                         ),
                       ),
                     ],
@@ -213,26 +210,17 @@ class HomePage extends StatelessWidget {
                 ),
               ),
             ],
-
             const Spacer(),
-
             ElevatedButton.icon(
               onPressed: () {
-                Navigator.pushReplacementNamed(
-                  context,
-                  '/login',
-                );
+                Navigator.pushReplacementNamed(context, '/login');
               },
-              icon: const Icon(
-                Icons.logout_rounded,
-              ),
+              icon: const Icon(Icons.logout_rounded),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.errorContainer,
                 foregroundColor: Theme.of(context).colorScheme.error,
               ),
-              label: const Text(
-                'Cerrar Sesión Activa',
-              ),
+              label: const Text('Cerrar Sesión Activa'),
             ),
           ],
         ),
