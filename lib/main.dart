@@ -5,6 +5,8 @@ import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart'; 
+import 'package:imprenta_fuentes/features/users/presentation/viewmodels/profile_viewmodel.dart';
+import 'package:imprenta_fuentes/features/users/domain/usecases/get_my_profile_usecase.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
@@ -65,6 +67,16 @@ void main() async {
             // Estos dos reciben tanto el repositorio como la auditoría:
             editUseCase: EditUserProfileUseCase(userRepository, auditDatasource),
             deleteUseCase: DeleteUserProfileUseCase(userRepository, auditDatasource),
+           ),
+        ),
+   
+        ChangeNotifierProvider(
+          create: (_) => ProfileViewModel(
+            getMyProfileUseCase: GetMyProfileUseCase(
+              UserProfileRepositoryImpl(
+                datasource: UserFirestoreDatasource(),
+              ),
+            ),
           ),
         ),
       ],

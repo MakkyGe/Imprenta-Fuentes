@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/role_permission.dart';
-import '../../domain/repositories/permissions_repository.dart';
+import '../../domain/usecases/get_permissions_by_role_usecase.dart';
+import '../../domain/usecases/update_role_permission_usecase.dart';
 
 class PermissionsViewModel extends ChangeNotifier {
-  final PermissionsRepository _repository;
+  final GetPermissionsByRoleUseCase _getPermissionsUseCase;
+  final UpdateRolePermissionUseCase _updatePermissionUseCase;
 
   bool _isLoading = true;
   String _selectedRole = 'Jefe';
   List<RolePermission> _permissions = [];
 
-  PermissionsViewModel(this._repository) {
+  PermissionsViewModel(this._getPermissionsUseCase, this._updatePermissionUseCase) {
     _loadPermissions();
   }
 
@@ -38,7 +40,7 @@ class PermissionsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await _repository.getPermissionsByRole(_selectedRole);
+      final result = await _getPermissionsUseCase.execute(_selectedRole);
       
       // Si el rol no tiene permisos configurados en DB, creamos una lista base
       if (result.isEmpty) {
@@ -98,7 +100,7 @@ class PermissionsViewModel extends ChangeNotifier {
   Future<void> savePermissions() async {
     try {
       for (final permission in _permissions) {
-        await _repository.updateRolePermission(permission);
+        await _updatePermissionUseCase.execute(permission);
       }
     } catch (e) {
       debugPrint('Error saving permissions: $e');

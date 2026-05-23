@@ -8,7 +8,7 @@ class UserFirestoreDatasource {
   Future<List<UserProfile>> getAllProfiles() async {
     final snapshot = await _db
         .collection(_collection)
-        .where('isDeleted', isEqualTo: false)
+        .where('isActive', isEqualTo: true)
         .get();
     return snapshot.docs.map((doc) => _fromDoc(doc)).toList();
   }
@@ -16,15 +16,16 @@ class UserFirestoreDatasource {
   /// Optimizado: Como el documento usa el RUT como ID, 
   /// buscamos directamente por documento en lugar de un query .where()
   Future<UserProfile?> getProfileByRut(String rut) async {
-    final docSnapshot = await _db.collection(_collection).doc(rut).get();
-    
-    if (!docSnapshot.exists) return null;
-    
-    final profile = _fromDoc(docSnapshot);
-    // Verificamos si está eliminado lógicamente
-    if (profile.isDeleted) return null;
-    
-    return profile;
+    final doc = await _db.collection(_collection).doc(rut).get();
+    if (!doc.exists) return null;
+    final data = doc.data() as Map<String, dynamic>;
+    if (data['isDeleted'] == true) return null;
+    return _fromDoc(doc);
+  }
+
+  Future<bool> profileExists(String rut) async {
+    final doc = await _db.collection(_collection).doc(rut).get();
+    return doc.exists;
   }
 
   Future<void> saveProfile(UserProfile profile) async {

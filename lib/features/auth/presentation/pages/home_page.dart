@@ -11,6 +11,10 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_prof
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
 // --- AÑADIDO: Importación del caso de uso de creación ---
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
+
+
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
@@ -167,14 +171,16 @@ class HomePage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ChangeNotifierProvider(
-                        create: (_) => PermissionsViewModel(
-                          PermissionsRepositoryImpl(
-                            PermissionsRemoteDatasource(),
-                          ),
-                        ),
-                        child: const PermissionsPage(),
-                      ),
+                      builder: (_) {
+                        final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
+                        return ChangeNotifierProvider(
+                          create: (_) => PermissionsViewModel(
+                            GetPermissionsByRoleUseCase(permissionsRepo),
+                            UpdateRolePermissionUseCase(permissionsRepo),
+                          ), 
+                          child: const PermissionsPage(),
+                        );
+                      },
                     ),
                   );
                 },
