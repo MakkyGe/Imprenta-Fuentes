@@ -6,50 +6,70 @@ class AuthFirebaseDatasource {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance; 
 
+  // 👇 SOLUCIÓN: Estandariza el RUT a formato con guión para que Firebase Auth y Firestore no se confundan
+  String _normalizarRut(String rut) {
+    String limpio = rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    if (limpio.length < 2) return limpio;
+    String cuerpo = limpio.substring(0, limpio.length - 1);
+    String dv = limpio.substring(limpio.length - 1);
+    return '$cuerpo-$dv'; // Siempre devolverá "12345678-9"
+  }
 
-  String _rutToEmail(String rut) => '$rut@imprentafuentes.cl';
+  String _rutToEmail(String rut) => '${_normalizarRut(rut)}@imprentafuentes.cl';
 
   Future<UserEntity> authenticate(String rut, String password) async {
     try {
-      // 3. Autenticación en Firebase Auth (verifica correo y contraseña)
+      final rutEstandar = _normalizarRut(rut);
+
+      // 3. Autenticación en Firebase Auth (verifica correo estandarizado y contraseña)
       final credential = await _auth.signInWithEmailAndPassword(
-        email: _rutToEmail(rut),
+        email: _rutToEmail(rutEstandar),
         password: password,
       );
 
       final user = credential.user!;
 
-      // 4. CONEXIÓN A FIRESTORE: Buscamos el documento del usuario por su RUT
-      String role = 'Operario'; // Rol por defecto si algo falla
+      // 4. CONEXIÓN A FIRESTORE: Buscamos usando el RUT con formato "Cuerpo-DV"
+      String role = 'Operario'; 
+      bool activeStatus = true; // Por defecto asumimos activo si no existe el campo
       
-      final userDoc = await _firestore.collection('usuarios').doc(rut).get();
+      final userDoc = await _firestore.collection('usuarios').doc(rutEstandar).get();
       
       if (userDoc.exists && userDoc.data() != null) {
-        // Extraemos el campo 'rol' exactamente como lo escribiste en la consola
-        role = userDoc.data()!['rol'] ?? 'Operario';
+        final data = userDoc.data()!;
+        
+        // 👇 SOLUCIÓN: Validamos tanto 'rol' como 'cargo' por las inconsistencias de la BD
+        role = data['rol'] ?? data['cargo'] ?? 'Operario';
+        
+        // Extraemos el estado de activación si existe en Firestore (puede ser bool o String)
+        if (data['isActive'] != null) {
+          activeStatus = data['isActive'] is bool ? data['isActive'] : data['isActive'].toString().toLowerCase() == 'true';
+        } else if (data['estado'] != null) {
+          activeStatus = data['estado'].toString().toLowerCase() == 'activo';
+        }
       }
 
-      // 5. Retornamos la entidad con el rol real de la base de datos
+      // 5. Retornamos la entidad con los datos reales e idénticos de Firestore
       return UserEntity(
         id: user.uid,
-        rut: rut,
+        rut: rutEstandar,
         password: '',
         role: role,
-        isActive: true, // Aquí también podrías leer userDoc.data()!['isActive'] si es un bool
+        isActive: activeStatus, 
       );
 
     } on FirebaseAuthException catch (e) {
       throw Exception(_mapFirebaseError(e.code));
     } catch (e) {
-      // Atrapa cualquier otro error (como problemas de red con Firestore)
       throw Exception('Error al obtener los datos del usuario: $e');
     }
   }
 
   Future<void> register(String rut, String password, String role) async {
     try {
+      final rutEstandar = _normalizarRut(rut);
       final credential = await _auth.createUserWithEmailAndPassword(
-        email: _rutToEmail(rut),
+        email: _rutToEmail(rutEstandar),
         password: password,
       );
       await credential.user!.updateDisplayName(role);
@@ -66,6 +86,7 @@ class AuthFirebaseDatasource {
         'user-not-found' => 'RUT no registrado en el sistema.',
         'wrong-password' => 'Contraseña incorrecta.',
         'invalid-credential' => 'Credenciales incorrectas.',
+        'invalid-email' => 'El formato del RUT transformado no es válido.',
         'too-many-requests' => 'Demasiados intentos. Intenta más tarde.',
         'user-disabled' => 'Usuario deshabilitado.',
         _ => 'Error de autenticación. Intenta de nuevo.',

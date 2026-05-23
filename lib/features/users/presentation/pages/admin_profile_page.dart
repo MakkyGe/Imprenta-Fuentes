@@ -31,8 +31,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   @override
   void initState() {
     super.initState();
-    // Limpiamos el estado del ViewModel al abrir la pantalla para evitar que 
-    // se quede bloqueado si el usuario salió y volvió a entrar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<AdminProfileViewModel>(context, listen: false).resetForm();
     });
@@ -49,19 +47,17 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
   void _onRutChanged(String value, AdminProfileViewModel vm) async {
     if (RutValidator.validate(value) == null) {
-      // Usamos el ViewModel para buscar a través del repositorio
       final profile = await vm.searchProfileLocal(value);
       
       if (profile != null) {
         _fillForm(profile);
       } else {
         setState(() {
-          _formKey = GlobalKey<FormState>(); // Limpia el estado de validación para que los inputs no se pongan rojos
+          _formKey = GlobalKey<FormState>();
         });
         _clearFormExceptRut();
       }
     } else {
-      // Si el RUT no es válido, aseguramos que el formulario esté en modo creación y vacío
       if (vm.isEditingMode) {
         vm.resetForm();
         _clearFormExceptRut();
@@ -89,6 +85,9 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
   void _onSave(AdminProfileViewModel vm) async {
     if (_formKey.currentState!.validate()) {
+      // Guardamos el estado actual antes de guardar
+      final bool isCreating = !vm.isEditingMode;
+
       final newProfile = UserProfile(
         rut: _rutController.text,
         nombre: _nombreController.text,
@@ -105,19 +104,27 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
       final success = await vm.saveProfile(newProfile, _passwordController.text);
       
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(success ? 'Perfil guardado con éxito' : 'Error al guardar'),
           backgroundColor: success ? Colors.green : Theme.of(context).colorScheme.error,
         ),
       );
+
+      // Si se creó correctamente y estábamos creando (no editando), limpiamos el formulario
+      if (success && isCreating) {
+        _rutController.clear();
+        _clearFormExceptRut();
+        vm.resetForm();
+      }
     }
   }
 
   Future<void> _onDelete(AdminProfileViewModel vm) async {
     final confirmar = await showDialog<bool>(
       context: context,
-      barrierDismissible: false, // Obliga a elegir una opción
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Confirmar Eliminación'),
@@ -160,6 +167,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Escuchamos el ViewModel
     final vm = Provider.of<AdminProfileViewModel>(context);
 
     return Scaffold(
@@ -172,9 +180,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
             child: TextButton.icon(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const PermissionsPage(),
-                ),
+                MaterialPageRoute(builder: (_) => const PermissionsPage()),
               ),
               icon: const Icon(Icons.shield_outlined, size: 18),
               label: const Text(
@@ -197,7 +203,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
         padding: const EdgeInsets.all(24.0),
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction, // Feedback en tiempo real
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -207,10 +213,9 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               ),
               const SizedBox(height: 16),
               
-              // CAMPO RUT (Motor de la vista)
               TextFormField(
                 controller: _rutController,
-                readOnly: vm.isEditingMode, // Consistencia histórica: bloqueado al editar
+                readOnly: vm.isEditingMode,
                 decoration: InputDecoration(
                   labelText: 'RUT (con guión y dígito verificador)',
                   border: const OutlineInputBorder(),
@@ -223,7 +228,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                     icon: const Icon(Icons.clear),
                     tooltip: 'Buscar otro RUT',
                     onPressed: () {
-                      // Cambiar la llave destruye el formulario viejo y crea uno nuevo limpio sin errores
                       setState(() {
                         _formKey = GlobalKey<FormState>();
                       });
@@ -233,7 +237,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                     },
                   ) : null,
                 ),
-                validator: RutValidator.validate, // Feedback en tiempo real conectado a core
+                validator: RutValidator.validate,
                 onChanged: (value) => _onRutChanged(value, vm),
               ),
               
@@ -247,7 +251,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               ),
               const SizedBox(height: 16),
 
-              // CAMPO NOMBRE
               AuthTextField(
                 controller: _nombreController,
                 label: 'Nombre completo',
@@ -255,7 +258,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               ),
               const SizedBox(height: 16),
 
-              // CAMPO CORREO
               AuthTextField(
                 controller: _correoController,
                 label: 'Correo electrónico',
@@ -272,27 +274,22 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                 label: 'Contraseña',
                 isPassword: true,
                 validator: (value) {
-                  // 1. Si estamos editando un perfil existente, permitimos que sea vacío
                   if (vm.isEditingMode) return null; 
 
-                  // 2. Si es un usuario nuevo, aplicamos las validaciones de seguridad
                   if (value == null || value.isEmpty) {
                     return 'La contraseña es obligatoria para nuevos usuarios';
                   }
-                  if (value.length < 6) {
-                    return 'Debe tener al menos 6 caracteres';
+                  if (value.length < 8) {
+                    return 'Debe tener al menos 8 caracteres';
                   }
-                    return null;
+                  return null;
                 },
               ),
               const SizedBox(height: 16),
 
-              
-
-              // DROPDOWN CARGO
               DropdownButtonFormField<String>(
-                key: ValueKey('cargo_$_selectedCargo'), // Forza reconstrucción para limpiar errores "fantasma"
-                initialValue: _selectedCargo, // Reemplaza 'value' (deprecado)
+                key: ValueKey('cargo_$_selectedCargo'),
+                initialValue: _selectedCargo,
                 decoration: const InputDecoration(
                   labelText: 'Cargo',
                   border: OutlineInputBorder(),
@@ -305,10 +302,9 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               ),
               const SizedBox(height: 16),
 
-              // DROPDOWN ROL
               DropdownButtonFormField<String>(
-                key: ValueKey('rol_$_selectedRol'), // Forza reconstrucción para limpiar errores "fantasma"
-                initialValue: _selectedRol, // Reemplaza 'value' (deprecado)
+                key: ValueKey('rol_$_selectedRol'),
+                initialValue: _selectedRol,
                 decoration: const InputDecoration(
                   labelText: 'Rol en el sistema',
                   border: OutlineInputBorder(),
@@ -322,7 +318,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
               const SizedBox(height: 40),
 
-              // BOTONES DE ACCIÓN
               if (vm.isEditingMode)
                 Row(
                   children: [
@@ -331,7 +326,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                         onPressed: vm.isLoading ? null : () => _onSave(vm),
                         child: const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16.0),
-                          child: Text('Guardar', style: TextStyle(fontSize: 16)),
+                          child: Text('Guardar Cambios', style: TextStyle(fontSize: 16)),
                         ),
                       ),
                     ),
@@ -360,7 +355,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               
               const SizedBox(height: 24),
               
-              // BOTÓN CERRAR SESIÓN
               TextButton.icon(
                 icon: const Icon(Icons.logout, color: Colors.grey),
                 label: const Text('Cerrar Sesión', style: TextStyle(color: Colors.grey, fontSize: 16)),
