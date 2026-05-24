@@ -37,6 +37,12 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.pop(context); 
+          },
+        ),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -150,7 +156,7 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                                   }
                                                 },
                                                 icon: const Icon(Icons.settings, size: 16, color: Colors.blueGrey),
-                                                label: const Text('⚙️ Editar', style: TextStyle(color: Colors.blueGrey)),
+                                                label: const Text(' Editar', style: TextStyle(color: Colors.blueGrey)),
                                               ),
                                               IconButton(
                                                 icon: const Icon(Icons.delete, color: Colors.red),
@@ -169,22 +175,8 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF1A5276),
-        foregroundColor: Colors.white,
-        onPressed: () async {
-          await Navigator.pushNamed(
-            context,
-            '/register',
-            arguments: widget.adminRut,
-          );
-          if (context.mounted) {
-            context.read<UsersViewModel>().loadUsers();
-          }
-        },
-        child: const Icon(Icons.add),
-      ),
     );
+    
   }
 
   void _confirmDelete(UserProfile user) {

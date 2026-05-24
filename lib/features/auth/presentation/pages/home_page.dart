@@ -35,6 +35,7 @@ class HomePage extends StatelessWidget {
     final userSession = loginViewModel.currentUser;
 
     final String adminRut = userSession?.rut ?? 'Sin RUT';
+    final String userName = userSession?.nombre ?? 'Usuario';
     final bool isAdministrator = userSession?.role == 'Administrador';
 
     final datasource = UserFirestoreDatasource();
@@ -59,19 +60,34 @@ class HomePage extends StatelessWidget {
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+                  horizontal: 10,
+                  vertical: 6, // Un poco más de espacio vertical para las dos líneas
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
-                  'RUT: $adminRut',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end, // Alinea el texto a la derecha
+                  children: [
+                    Text(
+                      userName, // Muestra el nombre arriba
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2), // Un mini respiro entre el nombre y el RUT
+                    Text(
+                      'RUT: $adminRut', // Muestra el RUT abajo
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.white70, // Un tono más suave para el RUT
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

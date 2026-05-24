@@ -32,7 +32,8 @@ class AuthFirebaseDatasource {
       // 4. CONEXIÓN A FIRESTORE: Buscamos usando el RUT con formato "Cuerpo-DV"
       String role = 'Operario'; 
       bool activeStatus = true; // Por defecto asumimos activo si no existe el campo
-      
+      String nombreUsuario = 'Usuario';
+
       final userDoc = await _firestore.collection('usuarios').doc(rutEstandar).get();
       
       if (userDoc.exists && userDoc.data() != null) {
@@ -40,6 +41,7 @@ class AuthFirebaseDatasource {
         
         // 👇 SOLUCIÓN: Validamos tanto 'rol' como 'cargo' por las inconsistencias de la BD
         role = data['rol'] ?? data['cargo'] ?? 'Operario';
+        nombreUsuario = data['nombre'] ?? 'Usuario';
         
         // Extraemos el estado de activación si existe en Firestore (puede ser bool o String)
         if (data['isActive'] != null) {
@@ -53,6 +55,7 @@ class AuthFirebaseDatasource {
       return UserEntity(
         id: user.uid,
         rut: rutEstandar,
+        nombre: nombreUsuario,
         password: '',
         role: role,
         isActive: activeStatus, 

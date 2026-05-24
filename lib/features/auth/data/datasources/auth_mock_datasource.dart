@@ -87,6 +87,7 @@ class AuthMockDatasource {
     return UserDto(
       id: matchProfile.rut,
       rut: matchProfile.rut,
+      nombre: matchProfile.nombre,
       password: realPassword,
       role: matchProfile.rol,
       isActive: matchProfile.isActive,
