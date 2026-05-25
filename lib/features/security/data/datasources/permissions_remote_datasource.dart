@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/role_permission.dart';
-
-class PermissionsRemoteDatasource {
+import 'package:imprenta_fuentes/features/auth/data/dtos/role_permission_dto.dart';class PermissionsRemoteDatasource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<List<RolePermission>> getPermissionsByRole(String rol) async {
@@ -13,14 +12,9 @@ class PermissionsRemoteDatasource {
 
       return querySnapshot.docs.map((doc) {
         final data = doc.data();
-        return RolePermission(
-          rol: data['rol'] ?? '',
-          modulo: data['modulo'] ?? '',
-          canCreate: data['canCreate'] ?? false,
-          canRead: data['canRead'] ?? false,
-          canUpdate: data['canUpdate'] ?? false,
-          canDelete: data['canDelete'] ?? false,
-        );
+        // 🔥 CORREGIDO: Usamos el DTO para parsear de forma segura (incluyendo el Timestamp)
+        // y lo transformamos a Entidad de Dominio con .toDomain()
+        return RolePermissionDto.fromJson(data).toDomain();
       }).toList();
     } catch (e) {
       throw Exception('Error al obtener permisos: $e');
@@ -34,15 +28,18 @@ class PermissionsRemoteDatasource {
           .replaceAll('/', '_')
           .toLowerCase();
       
-      await _firestore.collection('permissions').doc(docId).set({
-        'rol': permission.rol,
-        'modulo': permission.modulo,
-        'canCreate': permission.canCreate,
-        'canRead': permission.canRead,
-        'canUpdate': permission.canUpdate,
-        'canDelete': permission.canDelete,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      // 🔥 CORREGIDO: Convertimos la Entidad a DTO y luego a JSON (Map) 
+      // para mantener la consistencia con el patrón del proyecto
+      final dto = RolePermissionDto.fromDomain(permission);
+      final dataToSave = dto.toJson();
+      
+      // Aseguramos que use el server timestamp de Firebase al actualizar
+      dataToSave['updatedAt'] = FieldValue.serverTimestamp();
+      
+      await _firestore.collection('permissions').doc(docId).set(
+        dataToSave, 
+        SetOptions(merge: true),
+      );
     } catch (e) {
       throw Exception('Error al actualizar permiso: $e');
     }
@@ -65,7 +62,7 @@ class PermissionsRemoteDatasource {
       }
       return false;
     } catch (e) {
-      return false; // Por seguridad, si falla, asumimos que no es el último o manejamos el error
+      return false; // Por seguridad, si falla, asumimos que no lo es o manejamos el error
     }
   }
 }

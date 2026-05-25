@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/auth_listener.dart';
 import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
 import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
@@ -14,20 +15,35 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_prof
 import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
 import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
 
-
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   final String role;
 
   const HomePage({
     super.key,
     required this.role,
   });
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+
+    
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      listenToPermissionChanges(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -14,6 +14,18 @@ class PermissionsPage extends StatefulWidget {
 class _PermissionsPageState extends State<PermissionsPage> {
   bool _isSaving = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // 🔥 CONFIGURACIÓN ADICIONAL DE INTEGRACIÓN:
+    // Gatilla la consulta remota a Firestore inmediatamente después de montar la pantalla.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Nota: Asegúrate de que el método de carga en tu permissions_viewmodel.dart 
+      // coincida exactamente con este nombre (loadPermissions).
+      context.read<PermissionsViewModel>().loadPermissions();
+    });
+  }
+
   Future<void> _onSavePressed(PermissionsViewModel viewModel) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -110,12 +122,13 @@ class _PermissionsPageState extends State<PermissionsPage> {
                 _RoleSelector(
                   selectedRole: viewModel.selectedRole,
                   availableRoles: viewModel.availableRoles,
-                  onRoleChanged: viewModel.changeRole,
+                  onRoleChanged: _isSaving ? (_) {} : viewModel.changeRole,
                 ),
                 Expanded(
                   child: PermissionMatrixTable(
                     permissions: viewModel.permissions,
                     selectedRole: viewModel.selectedRole,
+                    isSaving: _isSaving,
                     onToggle: viewModel.togglePermission,
                   ),
                 ),

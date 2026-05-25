@@ -14,6 +14,9 @@ class PermissionsViewModel extends ChangeNotifier {
   PermissionsViewModel(this._getPermissionsUseCase, this._updatePermissionUseCase) {
     _loadPermissions();
   }
+  
+
+
 
   bool get isLoading => _isLoading;
   String get selectedRole => _selectedRole;
@@ -35,7 +38,7 @@ class PermissionsViewModel extends ChangeNotifier {
     'Comunicación',
   ];
 
-  Future<void> _loadPermissions() async {
+  Future<void> loadPermissions() async {
     _isLoading = true;
     notifyListeners();
 
@@ -68,7 +71,7 @@ class PermissionsViewModel extends ChangeNotifier {
   void changeRole(String role) {
     if (_selectedRole == role) return;
     _selectedRole = role;
-    _loadPermissions();
+    loadPermissions();
   }
 
   void togglePermission(String modulo, String action, bool value) {
