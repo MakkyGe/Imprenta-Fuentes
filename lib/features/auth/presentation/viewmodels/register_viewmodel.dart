@@ -50,7 +50,7 @@ class RegisterViewModel extends ChangeNotifier {
       );
 
       // Ejecutamos el caso de uso
-      await createUserProfileUseCase.execute(newProfile, adminRut);
+      await createUserProfileUseCase.execute(newProfile, password, adminRut);
 
       _isLoading = false;
       notifyListeners();

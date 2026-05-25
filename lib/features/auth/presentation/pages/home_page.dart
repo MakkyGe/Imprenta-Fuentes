@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/auth_listener.dart';
 import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
 import 'package:imprenta_fuentes/features/security/data/repositories/permissions_repository_impl.dart';
-
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
 import 'package:imprenta_fuentes/features/security/presentation/viewmodels/permissions_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
@@ -11,8 +10,13 @@ import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_r
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
+// --- AÑADIDO: Importación del caso de uso de creación ---
+import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
+import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
 
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
+import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -43,13 +47,16 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Llamamos a nuestro Provider para obtener al usuario REAL de Firebase
     final loginViewModel = Provider.of<LoginViewModel>(context);
     final userSession = loginViewModel.currentUser;
 
-    // 2. Asignamos las variables dinámicas
     final String adminRut = userSession?.rut ?? 'Sin RUT';
+    final String userName = userSession?.nombre ?? 'Usuario';
     final bool isAdministrator = userSession?.role == 'Administrador';
+
+    final datasource = UserFirestoreDatasource();
+    final repository = UserProfileRepositoryImpl(datasource: datasource);
+    final auditDatasource = AuditFirestoreDatasource();
 
     return Scaffold(
       appBar: AppBar(
@@ -69,20 +76,34 @@ class _HomePageState extends State<HomePage> {
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+                  horizontal: 10,
+                  vertical: 6, // Un poco más de espacio vertical para las dos líneas
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                // ¡Aquí mostrará tu RUT de Firebase!
-                child: Text(
-                  'RUT: $adminRut',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end, // Alinea el texto a la derecha
+                  children: [
+                    Text(
+                      userName, // Muestra el nombre arriba
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2), // Un mini respiro entre el nombre y el RUT
+                    Text(
+                      'RUT: $adminRut', // Muestra el RUT abajo
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.white70, // Un tono más suave para el RUT
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -95,8 +116,6 @@ class _HomePageState extends State<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-
-            // ¡Aquí mostrará tu nombre real!
             Text(
               '¡Bienvenido, ${userSession?.role ?? "Usuario"}!',
               style: const TextStyle(
@@ -104,8 +123,6 @@ class _HomePageState extends State<HomePage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
-            // ¡Aquí mostrará tu rol real!
             Text(
               'Rol asignado: ${userSession?.role ?? "Sin Rol"}',
               style: const TextStyle(
@@ -113,9 +130,7 @@ class _HomePageState extends State<HomePage> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-
             const SizedBox(height: 30),
-
             if (isAdministrator) ...[
               Card(
                 elevation: 2,
@@ -130,22 +145,16 @@ class _HomePageState extends State<HomePage> {
                   ),
                   title: const Text(
                     'Gestión de Usuarios',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
-                    'Administrar, editar y dar de baja perfiles de operarios.',
+                    'Administrar, editar y dar de baja perfiles.',
                   ),
                   trailing: const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                   ),
                   onTap: () {
-                    final datasource = UserFirestoreDatasource();
-                    final repository = UserProfileRepositoryImpl(datasource: datasource);
-                    final auditDatasource = AuditFirestoreDatasource();
-
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -155,7 +164,8 @@ class _HomePageState extends State<HomePage> {
                             editUseCase: EditUserProfileUseCase(repository, auditDatasource),
                             deactivateUseCase: DeactivateUserProfileUseCase(repository),
                             deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
-                          ),
+                            createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
+                          )..loadUsers(),
                           child: GestionUsuariosPage(adminRut: adminRut),
                         ),
                       ),
@@ -163,29 +173,51 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
               ),
+              const SizedBox(height: 10),
+              
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChangeNotifierProvider(
+                        create: (_) => UsersViewModel(
+                          repository: repository,
+                          editUseCase: EditUserProfileUseCase(repository, auditDatasource),
+                          deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                          deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
+                          createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
+                        ),
+                        child: const UserFormPage(), 
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.person_add),
+                label: const Text('Registrar Nuevo Usuario'),
+              ),
               const SizedBox(height: 16),
+              
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ChangeNotifierProvider(
-                        create: (_) => PermissionsViewModel(
-                          PermissionsRepositoryImpl(
-                            PermissionsRemoteDatasource(),
-                          ),
-                        ),
-                        child: const PermissionsPage(),
-                      ),
+                      builder: (_) {
+                        final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
+                        return ChangeNotifierProvider(
+                          create: (_) => PermissionsViewModel(
+                            GetPermissionsByRoleUseCase(permissionsRepo),
+                            UpdateRolePermissionUseCase(permissionsRepo),
+                          ), 
+                          child: const PermissionsPage(),
+                        );
+                      },
                     ),
                   );
                 },
-                icon: const Icon(
-                  Icons.shield_outlined,
-                ),
-                label: const Text(
-                  'Seguridad y Permisos',
-                ),
+                icon: const Icon(Icons.shield_outlined),
+                label: const Text('Seguridad y Permisos'),
               ),
             ] else ...[
               Card(
@@ -193,9 +225,7 @@ class _HomePageState extends State<HomePage> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: Colors.amber.shade200,
-                  ),
+                  side: BorderSide(color: Colors.amber.shade200),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -210,10 +240,7 @@ class _HomePageState extends State<HomePage> {
                       const Expanded(
                         child: Text(
                           'Módulos de gestión restringidos. Tu nivel de acceso actual no te permite auditar ni modificar cuentas de usuarios.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.black87,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.black87),
                         ),
                       ),
                     ],
@@ -221,26 +248,17 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ],
-
             const Spacer(),
-
             ElevatedButton.icon(
               onPressed: () {
-                Navigator.pushReplacementNamed(
-                  context,
-                  '/login',
-                );
+                Navigator.pushReplacementNamed(context, '/login');
               },
-              icon: const Icon(
-                Icons.logout_rounded,
-              ),
+              icon: const Icon(Icons.logout_rounded),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.errorContainer,
                 foregroundColor: Theme.of(context).colorScheme.error,
               ),
-              label: const Text(
-                'Cerrar Sesión Activa',
-              ),
+              label: const Text('Cerrar Sesión Activa'),
             ),
           ],
         ),

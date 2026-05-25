@@ -9,16 +9,14 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     required this.datasource,
   });
 
-  String _normalizeRut(String rut) {
-    return rut
-        .replaceAll('.', '')
-        .replaceAll('-', '')
-        .trim()
-        .toUpperCase();
+  /// Función para limpiar espacios y estandarizar a mayúsculas (por si termina en K),
+  /// manteniendo los puntos y guiones para que la UI y Firebase coincidan sin errores.
+  String _cleanRut(String rut) {
+    return rut.trim().toUpperCase();
   }
+
   @override
   Future<int> getActiveAdminsCount() async {
-    
     return await datasource.getActiveAdminsCount(); 
   }
 
@@ -30,7 +28,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     final now = DateTime.now();
 
     final profile = UserProfile(
-      rut: _normalizeRut(userProfile.rut),
+      rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
       correo: userProfile.correo.trim(),
       cargo: userProfile.cargo,
@@ -47,6 +45,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       modificadoPorUserId: null,
     );
 
+    // Envía el usuario limpio directamente al DataSource de Firebase Cloud Firestore
     await datasource.saveProfile(profile);
   }
 
@@ -56,7 +55,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String modifierUserId,
   ) async {
     final updatedProfile = UserProfile(
-      rut: _normalizeRut(userProfile.rut),
+      rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
       correo: userProfile.correo.trim(),
       cargo: userProfile.cargo,
@@ -81,7 +80,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String rut,
     String modifierUserId,
   ) async {
-    final profile = await datasource.getProfileByRut(rut);
+    final profile = await datasource.getProfileByRut(_cleanRut(rut));
 
     if (profile != null) {
       final deactivated = UserProfile(
@@ -111,16 +110,22 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String rut,
     String adminRut,
   ) async {
-    await datasource.deleteProfile(rut);
+    await datasource.deleteProfile(_cleanRut(rut));
   }
 
   @override
   Future<UserProfile?> getProfileByRut(String rut) async {
-    return await datasource.getProfileByRut(rut);
+    return await datasource.getProfileByRut(_cleanRut(rut));
   }
 
   @override
   Future<List<UserProfile>> getUsersProfile() async {
     return await datasource.getAllProfiles();
+  }
+
+  @override
+  Future<bool> profileExists(String rut) async {
+    // Limpiamos los espacios en blanco de los extremos por seguridad y pasamos directo
+    return await datasource.profileExists(rut.trim());
   }
 }

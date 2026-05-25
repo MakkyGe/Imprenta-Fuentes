@@ -1,10 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:logger/logger.dart'; // Importa el paquete
 
 class AuditFirestoreDatasource {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final String _collection = 'audit_logs';
+  
+  // Crea una instancia del logger
+  final Logger _logger = Logger();
 
   Future<void> registrarAccionCritica({
     required String targetRut,
@@ -28,11 +32,12 @@ class AuditFirestoreDatasource {
         'timestamp': FieldValue.serverTimestamp(), 
       });
       
-      print('✅ [Auditoría] Registro exitoso: $accion sobre $targetRut');
+      // Reemplazamos print por logger.i (info)
+      _logger.i('✅ [Auditoría] Registro exitoso: $accion sobre $targetRut');
       
     } catch (e) {
-      
-      print('⚠️ [Auditoría] Error al guardar registro: $e');
+      // Reemplazamos print por logger.e (error)
+      _logger.e('⚠️ [Auditoría] Error al guardar registro: $e');
     }
   }
 }
