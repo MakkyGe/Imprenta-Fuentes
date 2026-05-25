@@ -1,5 +1,6 @@
 import 'package:imprenta_fuentes/features/auth/data/datasources/auth_firebase_datasource.dart';
 import 'package:imprenta_fuentes/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:imprenta_fuentes/features/auth/domain/usecases/send_password_reset_usecase.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
@@ -49,6 +50,11 @@ void main() async {
           create: (_) => LoginViewModel(
             authRepository: AuthRepositoryImpl(
               datasource: AuthFirebaseDatasource(),
+            ),
+            sendPasswordResetUseCase: SendPasswordResetUseCase(
+              AuthRepositoryImpl(
+                datasource: AuthFirebaseDatasource(),
+              ),
             ),
           ),
         ),

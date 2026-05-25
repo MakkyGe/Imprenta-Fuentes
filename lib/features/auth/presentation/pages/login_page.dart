@@ -161,19 +161,10 @@ class _LoginPageState extends State<LoginPage> {
 
               // RECUPERAR PASSWORD
               TextButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Enlace enviado al correo',
-                      ),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
+                onPressed: () => _showRecoveryDialog(context, vm),
                 child: const Text(
                   '¿Olvidaste tu contraseña? Recuperar',
-                ),
+                ), 
               ),
 
               const SizedBox(height: 20),
@@ -183,4 +174,68 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+
+  Future<void> _showRecoveryDialog(BuildContext context, LoginViewModel vm) async {
+  final TextEditingController emailController = TextEditingController();
+
+  return showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: const Text('Recuperar contraseña'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Ingresa el correo electrónico asociado a tu cuenta.'),
+            const SizedBox(height: 10),
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Cancelar'),
+            onPressed: () {
+              Navigator.of(dialogContext).pop(); 
+            },
+          ),
+          ElevatedButton(
+            child: const Text('Enviar'),
+            onPressed: () async {
+              final email = emailController.text.trim();
+              if (email.isEmpty) return;
+
+              // Cerramos el cuadro de diálogo
+              Navigator.of(dialogContext).pop(); 
+
+              // Llamamos al ViewModel (usando el vm que pasamos como parámetro)
+              final exito = await vm.recoverPassword(email);
+
+              // Mostramos el SnackBar de resultado (Asegurando que el widget siga montado)
+              if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(exito 
+                        ? 'Enlace enviado exitosamente.' 
+                        : 'Error al enviar enlace. Revisa el correo.'),
+                      backgroundColor: exito ? Colors.green : Colors.red,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+              }
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
 }

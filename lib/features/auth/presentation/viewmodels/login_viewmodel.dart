@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/features/auth/domain/usecases/send_password_reset_usecase.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/entities/user_entity.dart';
 
 class LoginViewModel extends ChangeNotifier {
   final AuthRepository authRepository;
+  final SendPasswordResetUseCase sendPasswordResetUseCase;
 
-  LoginViewModel({required this.authRepository});
+  LoginViewModel({required this.authRepository, 
+  required this.sendPasswordResetUseCase});
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -45,6 +48,29 @@ class LoginViewModel extends ChangeNotifier {
       if (errorMessage.contains('wrong-password')) errorMessage = "Contraseña incorrecta";
 
       return errorMessage;
+    }
+  }
+
+  Future<bool> recoverPassword(String email) async {
+    if (email.trim().isEmpty) {
+      return false; 
+    }
+    
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // Llamamos al caso de uso
+      await sendPasswordResetUseCase.call(email.trim());
+      
+      _isLoading = false;
+      notifyListeners();
+      return true; 
+      
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return false; 
     }
   }
 }
