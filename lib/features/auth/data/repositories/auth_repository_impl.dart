@@ -7,6 +7,11 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({required this.datasource});
 
   @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    return await datasource.sendPasswordResetEmail(email);
+  }
+
+  @override
   Future<UserEntity> login(String rut, String password) async {
     // Llama al datasource el cual ahora normaliza de manera inteligente el RUT
     final user = await datasource.authenticate(rut, password);

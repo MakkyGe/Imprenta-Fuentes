@@ -85,6 +85,14 @@ class AuthFirebaseDatasource {
     await _auth.signOut();
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    } catch (e) {
+      throw Exception('Error al enviar correo de recuperación: $e');
+    }
+  }
+
   String _mapFirebaseError(String code) => switch (code) {
         'user-not-found' => 'RUT no registrado en el sistema.',
         'wrong-password' => 'Contraseña incorrecta.',
