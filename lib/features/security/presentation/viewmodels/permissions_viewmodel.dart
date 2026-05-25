@@ -12,7 +12,7 @@ class PermissionsViewModel extends ChangeNotifier {
   List<RolePermission> _permissions = [];
 
   PermissionsViewModel(this._getPermissionsUseCase, this._updatePermissionUseCase) {
-    _loadPermissions();
+    loadPermissions();
   }
   
 
