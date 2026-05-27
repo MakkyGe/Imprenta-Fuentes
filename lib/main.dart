@@ -5,7 +5,7 @@ import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_vie
 import 'package:imprenta_fuentes/features/users/data/datasources/user_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_repository_impl.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/admin_profile_viewmodel.dart';
-import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart'; 
+import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/profile_viewmodel.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/get_my_profile_usecase.dart';
 import 'package:provider/provider.dart';
@@ -20,20 +20,19 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_prof
 // 👇 IMPORTACIÓN AGREGADA: Necesaria para el flujo de auditoría que piden tus UseCases
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
 
-import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart'; 
+import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
+import 'package:imprenta_fuentes/features/profile/presentation/pages/my_profile_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:imprenta_fuentes/firebase_options.dart';
 
-void main() async { 
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // 1. Inicializamos el origen de datos de auditoría requerido
   final auditDatasource = AuditFirestoreDatasource();
@@ -52,9 +51,7 @@ void main() async {
               datasource: AuthFirebaseDatasource(),
             ),
             sendPasswordResetUseCase: SendPasswordResetUseCase(
-              AuthRepositoryImpl(
-                datasource: AuthFirebaseDatasource(),
-              ),
+              AuthRepositoryImpl(datasource: AuthFirebaseDatasource()),
             ),
           ),
         ),
@@ -71,22 +68,26 @@ void main() async {
             createUseCase: CreateUserProfileUseCase(userRepository),
             deactivateUseCase: DeactivateUserProfileUseCase(userRepository),
             // Estos dos reciben tanto el repositorio como la auditoría:
-            editUseCase: EditUserProfileUseCase(userRepository, auditDatasource),
-            deleteUseCase: DeleteUserProfileUseCase(userRepository, auditDatasource),
-           ),
+            editUseCase: EditUserProfileUseCase(
+              userRepository,
+              auditDatasource,
+            ),
+            deleteUseCase: DeleteUserProfileUseCase(
+              userRepository,
+              auditDatasource,
+            ),
+          ),
         ),
-   
+
         ChangeNotifierProvider(
           create: (_) => ProfileViewModel(
             getMyProfileUseCase: GetMyProfileUseCase(
-              UserProfileRepositoryImpl(
-                datasource: UserFirestoreDatasource(),
-              ),
+              UserProfileRepositoryImpl(datasource: UserFirestoreDatasource()),
             ),
           ),
         ),
       ],
-      child: const MyApp(), 
+      child: const MyApp(),
     ),
   );
 }
@@ -94,25 +95,18 @@ void main() async {
 class HomePage extends StatelessWidget {
   final String role;
 
-  const HomePage({
-    super.key,
-    required this.role,
-  });
+  const HomePage({super.key, required this.role});
 
   @override
   Widget build(BuildContext context) {
     final String adminRut =
-        (ModalRoute.of(context)?.settings.arguments as String?) ??
-            '12345678-9';
-                
+        (ModalRoute.of(context)?.settings.arguments as String?) ?? '12345678-9';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Panel de Control',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: const Color(0xFF1A5276),
         foregroundColor: Colors.white,
@@ -122,20 +116,14 @@ class HomePage extends StatelessWidget {
             padding: const EdgeInsets.only(right: 12.0),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   'RUT: $adminRut',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(fontSize: 12, color: Colors.white),
                 ),
               ),
             ),
@@ -147,11 +135,8 @@ class HomePage extends StatelessWidget {
         future: UserMockDatasource().getProfileByRut(adminRut),
 
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           final userSession = snapshot.data;
@@ -193,9 +178,7 @@ class HomePage extends StatelessWidget {
                       ),
                       title: const Text(
                         'Gestión de Usuarios',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: const Text(
                         'Administrar, editar y dar de baja perfiles de operarios.',
@@ -225,6 +208,19 @@ class HomePage extends StatelessWidget {
                     },
                     icon: const Icon(Icons.shield_outlined),
                     label: const Text('Seguridad y Permisos'),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProfilePage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person_outline),
+                    label: const Text('Mi Perfil'),
                   ),
                 ] else ...[
                   Card(
@@ -257,6 +253,19 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProfilePage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person_outline),
+                    label: const Text('Mi Perfil'),
+                  ),
                 ],
 
                 const Spacer(),
@@ -266,7 +275,9 @@ class HomePage extends StatelessWidget {
                   },
                   icon: const Icon(Icons.logout_rounded),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.errorContainer,
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                   label: const Text('Cerrar Sesión Activa'),
@@ -292,7 +303,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A5276)),
         useMaterial3: true,
       ),
-      initialRoute: '/login', 
+      initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginPage(),
         '/home': (context) => const HomePage(role: 'Operario'),

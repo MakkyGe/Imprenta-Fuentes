@@ -28,8 +28,14 @@ class GetMyProfileUseCase {
     }
     final rawRut = email.split('@').first;
 
-    // 3. Normalizamos el RUT para que coincida con el formato almacenado en Firestore
-    final rut = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    // 3. Normalizamos el RUT para que coincida con el formato almacenado en Firestore (con guión)
+    final clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    if (clean.length < 2) {
+      return await repository.getProfileByRut(clean);
+    }
+    final body = clean.substring(0, clean.length - 1);
+    final dv = clean.substring(clean.length - 1);
+    final rut = '$body-$dv';
 
     // 4. Consultamos el documento en Firestore usando el RUT como ID del documento
     return await repository.getProfileByRut(rut);

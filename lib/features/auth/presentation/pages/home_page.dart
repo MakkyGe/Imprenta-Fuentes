@@ -14,7 +14,7 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profil
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
 import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
-
+import 'package:imprenta_fuentes/features/profile/presentation/pages/my_profile_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
@@ -219,6 +219,19 @@ class _HomePageState extends State<HomePage> {
                 icon: const Icon(Icons.shield_outlined),
                 label: const Text('Seguridad y Permisos'),
               ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MyProfilePage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.person_outline),
+                label: const Text('Mi Perfil'),
+              ),
             ] else ...[
               Card(
                 color: Colors.amber.shade50,
@@ -246,6 +259,19 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MyProfilePage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.person_outline),
+                label: const Text('Mi Perfil'),
               ),
             ],
             const Spacer(),
