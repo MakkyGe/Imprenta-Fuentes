@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-// Importaciones absolutas de tus widgets y viewmodels
+
 import 'package:imprenta_fuentes/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/register_viewmodel.dart';
+
+import '../../../../core/utils/rut_validator.dart';
+import '../../../../core/utils/password_validator.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -106,7 +109,7 @@ class _RegisterPageState extends State<RegisterPage> {
               AuthTextField(
                 controller: _rutController, 
                 label: 'RUT (con guión y dígito verificador)',
-                validator: (val) => val == null || val.length < 8 ? 'RUT no válido' : null,
+                validator: RutValidator.validate,
               ),
               const SizedBox(height: 15),
               AuthTextField(
@@ -119,25 +122,19 @@ class _RegisterPageState extends State<RegisterPage> {
                 controller: _passwordController, 
                 label: 'Contraseña (8 o más caracteres y una mayúscula)', 
                 isPassword: true,
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return 'Por favor, ingresa una contraseña';
-                  }
-                  if (val.length < 8) {
-                    return 'La contraseña debe tener al menos 8 caracteres';
-                  }
-                  if (!RegExp(r'[A-Z]').hasMatch(val)) {
-                    return 'Debe incluir al menos una letra mayúscula';
-                  }
-                  return null;
-                },
+                validator: PasswordValidator.validate,
               ),
               const SizedBox(height: 15),
               AuthTextField(
-                controller: _repeatPasswordController, 
-                label: 'Repetir Contraseña', 
+                controller: _repeatPasswordController,
+                label: 'Repetir Contraseña',
                 isPassword: true,
-                validator: (val) => val == null || val.isEmpty ? 'Repita la contraseña' : null,
+                validator: (val) {
+                  if (val != _passwordController.text) {
+                    return 'Las contraseñas no coinciden';
+                  }
+                  return null; 
+                },
               ),
               const SizedBox(height: 25),
 

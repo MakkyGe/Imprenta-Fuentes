@@ -6,7 +6,7 @@ import '../viewmodels/login_viewmodel.dart';
 import 'home_page.dart';
 
 import 'package:imprenta_fuentes/core/utils/rut_validator.dart';
-import 'package:imprenta_fuentes/core/utils/password_validator.dart';
+
 
 
 class LoginPage extends StatefulWidget {
@@ -142,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
                 controller: _passwordController,
                 label: 'Contraseña',
                 isPassword: true,
-                validator: PasswordValidator.validate,
+                validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
               ),
 
               const SizedBox(height: 40),
