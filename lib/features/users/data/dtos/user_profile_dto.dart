@@ -6,6 +6,7 @@ class UserProfileDto {
   final String correo;
   final String cargo;
   final String rol;
+  final double sueldoBase;
   final bool isActive;
   final bool isDeleted;
   
@@ -24,6 +25,7 @@ class UserProfileDto {
     required this.correo,
     required this.cargo,
     required this.rol,
+    required this.sueldoBase,
     required this.isActive,
     required this.isDeleted,
     required this.fechaCreacion,
@@ -40,6 +42,7 @@ class UserProfileDto {
       correo: json['correo'] as String,
       cargo: json['cargo'] as String,
       rol: json['rol'] as String,
+      sueldoBase: (json['sueldoBase'] as num?)?.toDouble() ?? 0.0,
       isActive: json['isActive'] as bool? ?? true,
       isDeleted: json['isDeleted'] as bool? ?? false,
       fechaCreacion: json['fechaCreacion'] as String,
@@ -57,6 +60,7 @@ class UserProfileDto {
       'correo': correo,
       'cargo': cargo,
       'rol': rol,
+      'sueldoBase': sueldoBase,
       'isActive': isActive,
       'isDeleted': isDeleted,
       'fechaCreacion': fechaCreacion,
@@ -74,6 +78,7 @@ class UserProfileDto {
       correo: correo,
       cargo: cargo,
       rol: rol,
+      sueldoBase: sueldoBase,
       isActive: isActive,
       isDeleted: isDeleted,
       fechaCreacion: DateTime.parse(fechaCreacion),
@@ -93,6 +98,7 @@ class UserProfileDto {
       correo: domain.correo,
       cargo: domain.cargo,
       rol: domain.rol,
+      sueldoBase: domain.sueldoBase,
       isActive: domain.isActive,
       isDeleted: domain.isDeleted,
       fechaCreacion: domain.fechaCreacion.toIso8601String(),

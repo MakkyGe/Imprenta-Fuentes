@@ -16,7 +16,6 @@ import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissio
 import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
 import 'package:imprenta_fuentes/features/profile/presentation/pages/my_profile_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
-import 'package:imprenta_fuentes/features/users/presentation/pages/user_form_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/viewmodels/users_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -172,29 +171,6 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 ),
-              ),
-              const SizedBox(height: 10),
-              
-              ElevatedButton.icon(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChangeNotifierProvider(
-                        create: (_) => UsersViewModel(
-                          repository: repository,
-                          editUseCase: EditUserProfileUseCase(repository, auditDatasource),
-                          deactivateUseCase: DeactivateUserProfileUseCase(repository),
-                          deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
-                          createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
-                        ),
-                        child: const UserFormPage(), 
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.person_add),
-                label: const Text('Registrar Nuevo Usuario'),
               ),
               const SizedBox(height: 16),
               
