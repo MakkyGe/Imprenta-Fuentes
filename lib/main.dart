@@ -21,7 +21,7 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_prof
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
 
 import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
-import 'package:imprenta_fuentes/features/users/presentation/pages/admin_profile_page.dart';
+import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
 import 'package:imprenta_fuentes/features/users/data/datasources/user_mock_datasource.dart';
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
 import 'package:imprenta_fuentes/features/security/presentation/pages/permissions_page.dart';
@@ -307,7 +307,10 @@ class MyApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginPage(),
         '/home': (context) => const HomePage(role: 'Operario'),
-        '/gestion_usuarios': (context) => const AdminProfilePage(),
+        '/gestion_usuarios': (context) {
+          final adminRut = (ModalRoute.of(context)?.settings.arguments as String?) ?? '12345678-9';
+          return GestionUsuariosPage(adminRut: adminRut);
+        },
       },
     );
   }

@@ -33,6 +33,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       correo: userProfile.correo.trim(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
+      sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
 
       isActive: true,
@@ -60,6 +61,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       correo: userProfile.correo.trim(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
+      sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
 
       isActive: userProfile.isActive,
@@ -89,6 +91,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         correo: profile.correo,
         cargo: profile.cargo,
         rol: profile.rol,
+        sueldoBase: profile.sueldoBase,
         password: profile.password,
 
         isActive: false,
