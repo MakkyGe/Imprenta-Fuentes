@@ -4,9 +4,11 @@ class UserProfile {
   final String correo;
   final String cargo;
   final String rol;
-  final double sueldoBase; // Nuevo campo agregado
+  final double sueldoBase; 
 
-  // Banderas booleanas para borrado lógico y control de acceso del RF13
+  final bool isAvailable;
+
+  
   final bool isActive;
   final bool isDeleted;
 
@@ -33,6 +35,7 @@ class UserProfile {
     this.fechaUltimaModificacion,
     this.modificadoPorUserId,
     required this.password, 
+    this.isAvailable = true,
   });
 
   UserProfile copyWith({
@@ -40,9 +43,10 @@ class UserProfile {
     String? correo,
     String? cargo,
     String? rol,
-    double? sueldoBase, // Añadido al copyWith
+    double? sueldoBase, 
     bool? isActive,
     bool? isDeleted,
+    bool? isAvailable,
     DateTime? fechaUltimaModificacion,
     String? modificadoPorUserId,
     String? password, 
@@ -53,7 +57,8 @@ class UserProfile {
       correo: correo ?? this.correo, 
       cargo: cargo ?? this.cargo,   
       rol: rol ?? this.rol,         
-      sueldoBase: sueldoBase ?? this.sueldoBase, // Añadido
+      sueldoBase: sueldoBase ?? this.sueldoBase,
+      isAvailable: isAvailable ?? this.isAvailable, 
       isActive: isActive ?? this.isActive, 
       isDeleted: isDeleted ?? this.isDeleted, 
       fechaCreacion: fechaCreacion, 

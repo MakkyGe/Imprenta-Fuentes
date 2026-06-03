@@ -128,4 +128,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     // Limpiamos los espacios en blanco de los extremos por seguridad y pasamos directo
     return await datasource.profileExists(rut.trim());
   }
+  @override
+  Future<void> updateUserAvailability(String rut, bool isAvailable) async {
+    // Limpiamos el RUT por seguridad, usando la función que ya tienen
+    final cleanRut = _cleanRut(rut);
+    
+    // Delegamos la acción a la capa inferior (el datasource)
+    await datasource.updateUserAvailability(cleanRut, isAvailable);
+  }
 }
