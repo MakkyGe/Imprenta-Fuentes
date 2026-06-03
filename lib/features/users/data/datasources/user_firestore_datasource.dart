@@ -49,6 +49,12 @@ class UserFirestoreDatasource {
     return snapshot.docs.length; 
   }
 
+  Future<void> updateUserAvailability(String rut, bool isAvailable) async {
+    await _db.collection(_collection).doc(rut).update({
+      'isAvailable': isAvailable,
+    });
+  }
+
   UserProfile _fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     

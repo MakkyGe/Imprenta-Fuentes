@@ -34,4 +34,5 @@ abstract class UserProfileRepository {
   
   // Verificar si un perfil existe por RUT (incluso si está inactivo)
   Future<bool> profileExists(String rut);
+  Future<void> updateUserAvailability(String rut, bool isAvailable);
 }
