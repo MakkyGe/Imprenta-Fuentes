@@ -17,6 +17,18 @@ class MockWorkOrderRepository implements WorkOrderRepository {
   Future<void> createWorkOrder(WorkOrder workOrder) async {
     seGuardoLaOrden = true; // Solo registramos que el Caso de Uso logró llegar hasta aquí
   }
+  
+  @override
+  Future<WorkOrder?> getWorkOrderById(String orderId) {
+    // TODO: implement getWorkOrderById
+    throw UnimplementedError();
+  }
+  
+  @override
+  Future<void> updateWorkOrderStatus(String orderId, WorkOrderStatus newStatus) {
+    // TODO: implement updateWorkOrderStatus
+    throw UnimplementedError();
+  }
 }
 
 // Un repositorio falso de Usuarios que devuelve perfiles controlados

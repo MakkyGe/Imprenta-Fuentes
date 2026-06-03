@@ -13,3 +13,17 @@ class WorkerNotAvailableException implements Exception {
   @override
   String toString() => message;
 }
+
+class InvalidTransitionException implements Exception {
+  final String message;
+  InvalidTransitionException([this.message = 'Salto de estado ilógico. No se permite esta transición.']);
+  @override
+  String toString() => message;
+}
+
+class UnauthorizedActionException implements Exception {
+  final String message;
+  UnauthorizedActionException([this.message = 'No tienes permisos para modificar una tarea que ya está finalizada.']);
+  @override
+  String toString() => message;
+}
