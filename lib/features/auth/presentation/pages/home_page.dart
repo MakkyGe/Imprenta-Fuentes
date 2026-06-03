@@ -208,6 +208,18 @@ class _HomePageState extends State<HomePage> {
                 icon: const Icon(Icons.person_outline),
                 label: const Text('Mi Perfil'),
               ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/attendance',
+                    arguments: adminRut,
+                  );
+                },
+                icon: const Icon(Icons.co_present_outlined),
+                label: const Text('Registro de Asistencia'),
+              ),
             ] else ...[
               Card(
                 color: Colors.amber.shade50,
@@ -248,6 +260,18 @@ class _HomePageState extends State<HomePage> {
                 },
                 icon: const Icon(Icons.person_outline),
                 label: const Text('Mi Perfil'),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/attendance',
+                    arguments: adminRut,
+                  );
+                },
+                icon: const Icon(Icons.co_present_outlined),
+                label: const Text('Registro de Asistencia'),
               ),
             ],
             const Spacer(),

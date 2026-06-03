@@ -16,6 +16,13 @@ class RegisterAttendanceUseCase {
     // 1. Consultar la última marca del usuario
     final lastMark = await repository.getLastRecord(userId);
 
+    // Validar que no se pueda registrar salida sin una entrada previa
+    if (newMarkType == MarkType.salida) {
+      if (lastMark == null || lastMark.type == MarkType.salida) {
+        throw CheckInRequiredException();
+      }
+    }
+
     // Si existe una marca anterior, aplicamos las reglas de negocio
     if (lastMark != null) {
       
