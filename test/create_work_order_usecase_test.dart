@@ -24,7 +24,12 @@ class MockWorkOrderRepository implements WorkOrderRepository {
   }
   
   @override
-  Future<void> updateWorkOrderStatus(String orderId, WorkOrderStatus newStatus) {
+  Future<void> updateWorkOrderStatus({
+    required String orderId,
+    required WorkOrderStatus newStatus,
+    required int expectedVersion,
+    required String userRut,
+  }) {
     throw UnimplementedError();
   }
 

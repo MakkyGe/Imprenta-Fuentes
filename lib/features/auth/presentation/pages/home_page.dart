@@ -173,6 +173,34 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 16),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.assignment_outlined,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Órdenes de Trabajo',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Ver listado y cambiar el estado de las órdenes.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(context, '/work_orders');
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
               
               ElevatedButton.icon(
                 onPressed: () {
@@ -246,6 +274,34 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.assignment_outlined,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Órdenes de Trabajo',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Ver listado y cambiar el estado de las órdenes asignadas.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(context, '/work_orders');
+                  },
                 ),
               ),
               const SizedBox(height: 16),

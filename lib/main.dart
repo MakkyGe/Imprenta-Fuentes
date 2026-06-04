@@ -11,6 +11,14 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/get_my_profile_u
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
+// Trabajo imports
+import 'package:imprenta_fuentes/features/work_orders/data/datasources/work_order_firestore_datasource.dart';
+import 'package:imprenta_fuentes/features/work_orders/data/repositories/work_order_repository_impl.dart';
+import 'package:imprenta_fuentes/features/work_orders/domain/usecases/update_work_order_status_usecase.dart';
+import 'package:imprenta_fuentes/features/work_orders/presentation/viewmodels/work_orders_viewmodel.dart';
+import 'package:imprenta_fuentes/features/work_orders/presentation/pages/work_orders_list_page.dart';
+
+
 // Casos de Uso
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
@@ -62,6 +70,15 @@ void main() async {
     networkInfo: networkInfo,
   );
   final registerAttendanceUseCase = RegisterAttendanceUseCase(attendanceRepository);
+
+  // 4. Inicializamos dependencias de Órdenes de Trabajo
+  final workOrderRepository = WorkOrderRepositoryImpl(
+    datasource: WorkOrderFirestoreDatasource(),
+  );
+  final updateWorkOrderStatusUseCase = UpdateWorkOrderStatusUseCase(
+    workOrderRepository: workOrderRepository,
+    userRepository: userRepository,
+  );
 
   runApp(
     MultiProvider(
@@ -115,6 +132,12 @@ void main() async {
             networkInfo: networkInfo,
           ),
         ),
+        ChangeNotifierProvider(
+          create: (_) => WorkOrdersViewModel(
+            workOrderRepository: workOrderRepository,
+            updateWorkOrderStatusUseCase: updateWorkOrderStatusUseCase,
+          ),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -146,6 +169,7 @@ class MyApp extends StatelessWidget {
           final userRut = (ModalRoute.of(context)?.settings.arguments as String?) ?? '12345678-9';
           return AttendancePage(userRut: userRut);
         },
+        '/work_orders': (context) => const WorkOrdersListPage(),
       },
     );
   }

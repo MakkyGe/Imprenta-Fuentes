@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/errors/work_order_exceptions.dart';
 import '../../domain/entities/work_order.dart';
 import '../../domain/repositories/work_order_repository.dart';
 import '../datasources/work_order_firestore_datasource.dart';
@@ -20,8 +22,42 @@ class WorkOrderRepositoryImpl implements WorkOrderRepository {
   }
 
   @override
-  Future<void> updateWorkOrderStatus(String orderId, WorkOrderStatus newStatus) async {
-    await datasource.updateWorkOrderStatus(orderId, newStatus.name);
+  Future<void> updateWorkOrderStatus({
+    required String orderId,
+    required WorkOrderStatus newStatus,
+    required int expectedVersion,
+    required String userRut,
+  }) async {
+    final db = FirebaseFirestore.instance;
+    final docRef = db.collection('work_orders').doc(orderId);
+
+    await db.runTransaction((transaction) async {
+      final docSnapshot = await transaction.get(docRef);
+      if (!docSnapshot.exists) {
+        throw Exception('La orden de trabajo no existe.');
+      }
+
+      final data = docSnapshot.data() as Map<String, dynamic>;
+      final int currentVersion = data['version'] ?? 1;
+
+      if (currentVersion != expectedVersion) {
+        throw ConcurrencyException();
+      }
+
+      final int nextVersion = currentVersion + 1;
+
+      final historyItem = {
+        'nuevoEstado': newStatus.name,
+        'usuarioId': userRut,
+        'fecha': FieldValue.serverTimestamp(),
+      };
+
+      transaction.update(docRef, {
+        'status': newStatus.name,
+        'version': nextVersion,
+        'historial': FieldValue.arrayUnion([historyItem]),
+      });
+    });
   }
 
   @override

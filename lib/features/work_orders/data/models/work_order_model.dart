@@ -10,6 +10,8 @@ class WorkOrderModel extends WorkOrder {
     required super.priority,
     required super.workerRut,
     required super.status,
+    required super.version,
+    required super.historial,
   });
 
   /// Crea una instancia de [WorkOrderModel] a partir de la entidad [WorkOrder]
@@ -22,6 +24,8 @@ class WorkOrderModel extends WorkOrder {
       priority: entity.priority,
       workerRut: entity.workerRut,
       status: entity.status,
+      version: entity.version,
+      historial: entity.historial,
     );
   }
 
@@ -65,6 +69,24 @@ class WorkOrderModel extends WorkOrder {
       }
     }
 
+    final int version = json['version'] ?? 1;
+    final List<dynamic> historyJson = json['historial'] ?? [];
+    final List<WorkOrderHistoryItem> historyList = historyJson.map((e) {
+      DateTime historyDate = DateTime.now();
+      if (e['fecha'] != null) {
+        if (e['fecha'] is Timestamp) {
+          historyDate = (e['fecha'] as Timestamp).toDate();
+        } else if (e['fecha'] is String) {
+          historyDate = DateTime.tryParse(e['fecha']) ?? DateTime.now();
+        }
+      }
+      return WorkOrderHistoryItem(
+        nuevoEstado: e['nuevoEstado'] ?? '',
+        usuarioId: e['usuarioId'] ?? '',
+        fecha: historyDate,
+      );
+    }).toList();
+
     return WorkOrderModel(
       id: docId,
       description: json['description'] ?? '',
@@ -73,6 +95,8 @@ class WorkOrderModel extends WorkOrder {
       priority: parsePriority(json['priority']),
       workerRut: json['encargado'] ?? '',
       status: parseStatus(json['status']),
+      version: version,
+      historial: historyList,
     );
   }
 
@@ -85,6 +109,12 @@ class WorkOrderModel extends WorkOrder {
       'priority': priority.name, 
       'encargado': workerRut, 
       'status': status.name, 
+      'version': version,
+      'historial': historial.map((e) => {
+        'nuevoEstado': e.nuevoEstado,
+        'usuarioId': e.usuarioId,
+        'fecha': Timestamp.fromDate(e.fecha),
+      }).toList(),
     };
   }
 }

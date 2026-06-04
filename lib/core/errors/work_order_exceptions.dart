@@ -27,3 +27,10 @@ class UnauthorizedActionException implements Exception {
   @override
   String toString() => message;
 }
+
+class ConcurrencyException implements Exception {
+  final String message;
+  ConcurrencyException([this.message = 'Otra persona modificó esta orden. Recargando datos...']);
+  @override
+  String toString() => message;
+}

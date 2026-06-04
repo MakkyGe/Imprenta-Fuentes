@@ -26,6 +26,7 @@ class UpdateWorkOrderStatusUseCase {
     required WorkOrderStatus newStatus,
     required String userRut, // El RUT de quien está ejecutando la acción
     required String userRole, // Para saber si es Operario o Jefe
+    required int expectedVersion,
   }) async {
     // 1. Consultar el estado actual de la tarea
     final workOrder = await workOrderRepository.getWorkOrderById(orderId);
@@ -48,7 +49,12 @@ class UpdateWorkOrderStatusUseCase {
     }
 
     // 4. Si pasó todas las validaciones, procedemos a actualizar en la base de datos
-    await workOrderRepository.updateWorkOrderStatus(orderId, newStatus);
+    await workOrderRepository.updateWorkOrderStatus(
+      orderId: orderId,
+      newStatus: newStatus,
+      expectedVersion: expectedVersion,
+      userRut: userRut,
+    );
 
     // 5. Efecto Colateral: Liberar al operario si la tarea se finalizó
     if (newStatus == WorkOrderStatus.finalizada) {
