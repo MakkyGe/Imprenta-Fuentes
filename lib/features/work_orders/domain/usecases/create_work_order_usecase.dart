@@ -46,6 +46,8 @@ class CreateWorkOrderUseCase {
       priority: priority,
       workerRut: workerRut,
       status: WorkOrderStatus.pendiente, 
+      version: 1,
+      historial: const [],
     );
 
     // 4. Guardamos la orden

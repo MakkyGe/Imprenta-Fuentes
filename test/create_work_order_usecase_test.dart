@@ -20,13 +20,31 @@ class MockWorkOrderRepository implements WorkOrderRepository {
   
   @override
   Future<WorkOrder?> getWorkOrderById(String orderId) {
-    // TODO: implement getWorkOrderById
     throw UnimplementedError();
   }
   
   @override
-  Future<void> updateWorkOrderStatus(String orderId, WorkOrderStatus newStatus) {
-    // TODO: implement updateWorkOrderStatus
+  Future<void> updateWorkOrderStatus({
+    required String orderId,
+    required WorkOrderStatus newStatus,
+    required int expectedVersion,
+    required String userRut,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<List<WorkOrder>> getWorkOrders({required String userId, required String userRole}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateWorkOrder(WorkOrder workOrder) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> deleteWorkOrder(String orderId) {
     throw UnimplementedError();
   }
 }

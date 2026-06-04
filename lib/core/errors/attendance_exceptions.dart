@@ -15,3 +15,11 @@ class CooldownException implements Exception {
   @override
   String toString() => message;
 }
+
+class CheckInRequiredException implements Exception {
+  final String message;
+  CheckInRequiredException([this.message = 'No puedes registrar una salida sin haber registrado una entrada previamente.']);
+
+  @override
+  String toString() => message;
+}

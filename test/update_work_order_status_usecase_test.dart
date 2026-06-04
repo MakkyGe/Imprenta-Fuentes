@@ -22,8 +22,28 @@ class MockWorkOrderRepository implements WorkOrderRepository {
   }
 
   @override
-  Future<void> updateWorkOrderStatus(String orderId, WorkOrderStatus newStatus) async {
+  Future<void> updateWorkOrderStatus({
+    required String orderId,
+    required WorkOrderStatus newStatus,
+    required int expectedVersion,
+    required String userRut,
+  }) async {
     seActualizoElEstado = true;
+  }
+
+  @override
+  Future<List<WorkOrder>> getWorkOrders({required String userId, required String userRole}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateWorkOrder(WorkOrder workOrder) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> deleteWorkOrder(String orderId) {
+    throw UnimplementedError();
   }
 }
 
@@ -114,6 +134,8 @@ void main() {
       priority: Priority.alta,
       workerRut: '11111111-1',
       status: WorkOrderStatus.pendiente, 
+      version: 1,
+      historial: const [],
     );
 
     // 2 y 3. Ejecutar y Comprobar: Un Jefe intenta cerrarla de golpe
@@ -123,6 +145,7 @@ void main() {
         newStatus: WorkOrderStatus.finalizada, // Salto ilógico
         userRut: '22222222-2',
         userRole: 'Jefe',
+        expectedVersion: 1,
       ),
       throwsA(isA<InvalidTransitionException>()),
     );
@@ -138,6 +161,8 @@ void main() {
       priority: Priority.alta,
       workerRut: '11111111-1',
       status: WorkOrderStatus.finalizada, 
+      version: 1,
+      historial: const [],
     );
 
     // 2 y 3. Ejecutar y Comprobar: El operario intenta moverla
@@ -147,6 +172,7 @@ void main() {
         newStatus: WorkOrderStatus.enProceso,
         userRut: '11111111-1',
         userRole: 'Operario', 
+        expectedVersion: 1,
       ),
       throwsA(isA<UnauthorizedActionException>()),
     );
@@ -162,6 +188,8 @@ void main() {
       priority: Priority.alta,
       workerRut: '11111111-1',
       status: WorkOrderStatus.enProceso, 
+      version: 1,
+      historial: const [],
     );
 
     // 2. Ejecutar
@@ -170,6 +198,7 @@ void main() {
       newStatus: WorkOrderStatus.finalizada, // Transición legal
       userRut: '11111111-1',
       userRole: 'Operario',
+      expectedVersion: 1,
     );
 
     // 3. Comprobar: El repositorio se actualizó y el efecto colateral (isAvailable: true) se disparó
