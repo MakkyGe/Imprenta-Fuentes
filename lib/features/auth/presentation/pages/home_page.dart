@@ -302,7 +302,7 @@ class _HomePageState extends State<HomePage> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
-                    'Ver y actualizar tu información personal.',
+                    'Ver tu información personal.',
                   ),
                   trailing: const Icon(
                     Icons.arrow_forward_ios_rounded,
