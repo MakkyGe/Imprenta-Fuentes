@@ -10,7 +10,6 @@ import 'package:imprenta_fuentes/features/users/data/repositories/user_profile_r
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
-// --- AÑADIDO: Importación del caso de uso de creación ---
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/security/domain/usecases/get_permissions_by_role_usecase.dart';
 import 'package:imprenta_fuentes/features/security/domain/usecases/update_role_permission_usecase.dart';
@@ -71,40 +70,50 @@ class _HomePageState extends State<HomePage> {
         automaticallyImplyLeading: false,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12.0),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6, // Un poco más de espacio vertical para las dos líneas
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end, // Alinea el texto a la derecha
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min, 
+              children: [
+                
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      userName, // Muestra el nombre arriba
+                      userName, 
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 2), // Un mini respiro entre el nombre y el RUT
+                    const SizedBox(height: 2), 
                     Text(
-                      'RUT: $adminRut', // Muestra el RUT abajo
+                      'RUT: $adminRut', 
                       style: const TextStyle(
                         fontSize: 10,
-                        color: Colors.white70, // Un tono más suave para el RUT
+                        color: Colors.white70,
                       ),
                     ),
                   ],
                 ),
-              ),
+                
+                const SizedBox(width: 12), 
+              
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: Colors.white,
+                  child: Text(
+                    
+                    userName.isNotEmpty ? userName[0].toUpperCase() : '',
+                    style: const TextStyle(
+                      color: Color(0xFF1A5276), 
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -131,6 +140,7 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 30),
             if (isAdministrator) ...[
+              const SizedBox(height: 8),
               Card(
                 elevation: 2,
                 shape: RoundedRectangleBorder(
@@ -138,36 +148,26 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: ListTile(
                   leading: const Icon(
-                    Icons.people_alt_rounded,
+                    Icons.co_present_outlined,
                     color: Color(0xFF1A5276),
                     size: 32,
                   ),
                   title: const Text(
-                    'Gestión de Usuarios',
+                    'Registro de Asistencia',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text(
-                    'Administrar, editar y dar de baja perfiles.',
+                    'Marcar tu entrada y salida del turno.',
                   ),
                   trailing: const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                   ),
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushNamed(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => ChangeNotifierProvider(
-                          create: (_) => UsersViewModel(
-                            repository: repository,
-                            editUseCase: EditUserProfileUseCase(repository, auditDatasource),
-                            deactivateUseCase: DeactivateUserProfileUseCase(repository),
-                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
-                            createUseCase: CreateUserProfileUseCase(repository), // AÑADIDO AQUÍ
-                          )..loadUsers(),
-                          child: GestionUsuariosPage(adminRut: adminRut),
-                        ),
-                      ),
+                      '/attendance',
+                      arguments: adminRut,
                     );
                   },
                 ),
@@ -202,78 +202,154 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 16),
               
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) {
-                        final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
-                        return ChangeNotifierProvider(
-                          create: (_) => PermissionsViewModel(
-                            GetPermissionsByRoleUseCase(permissionsRepo),
-                            UpdateRolePermissionUseCase(permissionsRepo),
-                          ), 
-                          child: const PermissionsPage(),
-                        );
-                      },
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.shield_outlined),
-                label: const Text('Seguridad y Permisos'),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MyProfilePage(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.person_outline),
-                label: const Text('Mi Perfil'),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/attendance',
-                    arguments: adminRut,
-                  );
-                },
-                icon: const Icon(Icons.co_present_outlined),
-                label: const Text('Registro de Asistencia'),
-              ),
-            ] else ...[
               Card(
-                color: Colors.amber.shade50,
-                elevation: 0,
+                elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.amber.shade200),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Colors.amber,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Módulos de gestión restringidos. Tu nivel de acceso actual no te permite auditar ni modificar cuentas de usuarios.',
-                          style: TextStyle(fontSize: 13, color: Colors.black87),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.people_alt_rounded,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Gestión de Usuarios',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Administrar, editar y dar de baja perfiles.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChangeNotifierProvider(
+                          create: (_) => UsersViewModel(
+                            repository: repository,
+                            editUseCase: EditUserProfileUseCase(repository, auditDatasource),
+                            deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
+                            createUseCase: CreateUserProfileUseCase(repository),
+                          )..loadUsers(),
+                          child: GestionUsuariosPage(adminRut: adminRut),
                         ),
                       ),
-                    ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.shield_outlined,
+                    color: Color(0xFF1A5276),
+                    size: 32,
                   ),
+                  title: const Text(
+                    'Seguridad y Permisos',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Gestionar roles y configuración del sistema.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) {
+                          final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
+                          return ChangeNotifierProvider(
+                            create: (_) => PermissionsViewModel(
+                              GetPermissionsByRoleUseCase(permissionsRepo),
+                              UpdateRolePermissionUseCase(permissionsRepo),
+                            ),
+                            child: const PermissionsPage(),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.person_outline,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Mi Perfil',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Ver y actualizar tu información personal.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MyProfilePage(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ] else ...[
+              
+              const SizedBox(height: 8),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.co_present_outlined,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Registro de Asistencia',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Marcar tu entrada y salida del turno.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context, 
+                      '/attendance', 
+                      arguments: adminRut,
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 16),
@@ -305,29 +381,37 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MyProfilePage(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.person_outline),
-                label: const Text('Mi Perfil'),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/attendance',
-                    arguments: adminRut,
-                  );
-                },
-                icon: const Icon(Icons.co_present_outlined),
-                label: const Text('Registro de Asistencia'),
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.person_outline,
+                    color: Color(0xFF1A5276),
+                    size: 32,
+                  ),
+                  title: const Text(
+                    'Mi Perfil',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Ver tu información personal.',
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MyProfilePage(),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
             const Spacer(),
