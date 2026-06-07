@@ -130,15 +130,15 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                             final esElMismoAdmin = user.rut == widget.adminRut;
                             final initial = user.nombre.trim().isNotEmpty ? user.nombre.trim()[0].toUpperCase() : '?';
 
-                            final roleColor = _roleColor(user.rol);
+                            
 
                             return Card(
                               color: Colors.white,
-                              elevation: 0,
+                              elevation: 4,
                               margin: const EdgeInsets.only(bottom: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                side: const BorderSide(color: Color(0xFFE5E7EB)),
+                                
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(20.0),
@@ -149,13 +149,13 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                       children: [
                                         CircleAvatar(
                                           radius: 24,
-                                          backgroundColor: roleColor.withValues(alpha: 0.1),
+                                          backgroundColor: Colors.grey[350], 
                                           child: Text(
                                             initial,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold,
-                                              color: roleColor,
+                                              color: Color(0xFF1A5276), 
                                             ),
                                           ),
                                         ),
@@ -222,17 +222,17 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                         Expanded(
                                           child: _buildDetailRow(
                                             icon: Icons.work_outline_rounded,
-                                            label: 'CARGO',
-                                            value: user.cargo,
+                                            
+                                            value: 'Cargo: ${user.cargo}',
                                           ),
                                         ),
                                         const SizedBox(width: 16),
                                         Expanded(
                                           child: _buildDetailRow(
                                             icon: Icons.admin_panel_settings_outlined,
-                                            label: 'ROL EN EL SISTEMA',
-                                            value: user.rol,
-                                            valueColor: roleColor,
+                                            
+                                            value: 'Rol: ${user.rol}',
+                                            
                                           ),
                                         ),
                                       ],
@@ -251,34 +251,42 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                                   builder: (context) => UserFormPage(
                                                     user: user,
                                                     adminRut: widget.adminRut,
-                                                  ),
-                                                ),
+                                                  ), // UserFormPage
+                                                ), // MaterialPageRoute
                                               );
                                               if (context.mounted) {
                                                 context.read<UsersViewModel>().loadUsers();
                                               }
                                             },
-                                            icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF0056B3)),
-                                            label: const Text('Editar', style: TextStyle(color: Color(0xFF0056B3), fontWeight: FontWeight.w600, fontSize: 13)),
+                                            icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF1A5276)),
+                                            label: const Text(
+                                              'Editar', 
+                                              style: TextStyle(color: Color(0xFF1A5276), fontWeight: FontWeight.w600, fontSize: 13),
+                                            ),
                                             style: TextButton.styleFrom(
-                                              backgroundColor: const Color(0xFFEAF2FD),
+                                              // Quitamos el backgroundColor para hacerlo estilo "Ghost"
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
-                                          ),
+                                          ), // TextButton.icon
+                                          
                                           const SizedBox(width: 8),
+                                          
                                           TextButton.icon(
                                             onPressed: () => _confirmDelete(user),
                                             icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFD32F2F)),
-                                            label: const Text('Eliminar', style: TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.w600, fontSize: 13)),
+                                            label: const Text(
+                                              'Eliminar', 
+                                              style: TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.w600, fontSize: 13),
+                                            ),
                                             style: TextButton.styleFrom(
-                                              backgroundColor: const Color(0xFFFCE8E6),
+                                              // Quitamos el backgroundColor para quitar el fondo rojo claro
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
-                                          ),
+                                          ), // TextButton.icon
                                         ],
-                                      ),
+                                      )
                                     ],
                                   ],
                                 ),
@@ -311,49 +319,29 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
     );
   }
 
-  Color _roleColor(String role) => switch (role) {
-        'Administrador' => const Color(0xFF0056B3),
-        'Jefe' => const Color(0xFF7C3AED),
-        'Operario' => const Color(0xFF059669),
-        _ => const Color(0xFF6B7280),
-      };
+  
 
 
 
   Widget _buildDetailRow({
-    required IconData icon,
-    required String label,
-    required String value,
-    Color? valueColor,
+  required IconData icon,
+  required String value,
   }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Icon(icon, color: const Color(0xFF9CA3AF), size: 20),
-        const SizedBox(width: 14),
+        const SizedBox(width: 8),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF9CA3AF),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: valueColor ?? const Color(0xFF374151),
-                ),
-              ),
-            ],
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF374151),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis, // Evita desbordes de texto
           ),
         ),
       ],
