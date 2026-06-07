@@ -67,7 +67,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
               ? _ErrorView(message: viewModel.errorMessage!)
               : viewModel.myProfile == null
                   ? const _ErrorView(message: 'No se encontró información del perfil.')
-                  : SingleChildScrollView(
+                  : Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Column(
                         children: [
@@ -83,7 +83,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
                             email: viewModel.myProfile!.correo,
                             cargo: viewModel.myProfile!.cargo,
                           ),
-                          const SizedBox(height: 20),
+                          const Spacer(),
                           const _ReadOnlyNotice(),
                         ],
                       ),
@@ -171,18 +171,24 @@ class _ProfileHeaderCard extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              radius: 36,
-              backgroundColor: colors.primary.withValues(alpha: 0.1),
+              radius: 30,
+              backgroundColor: colors.primary,
               child: Text(
                 initial,
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 23,
                   fontWeight: FontWeight.bold,
-                  color: colors.primary,
+                  color: Colors.white,
                 ),
               ),
             ),
-            const SizedBox(width: 20),
+            const SizedBox(width: 16),
+            Container(
+              height: 48, 
+              width: 2, 
+              color: const Color(0xFF9CA3AF), 
+            ),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,13 +199,14 @@ class _ProfileHeaderCard extends StatelessWidget {
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A1A2E),
+                      height: 1.0,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.only(left: 4, right: 12, top: 4, bottom: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
+                      color: const Color(0xFFE5E7EB),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -234,12 +241,19 @@ class _ProfileDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5E7EB)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            spreadRadius: 3, 
+            blurRadius: 10,  
+            offset: const Offset(0, 0), 
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -286,7 +300,7 @@ class _ProfileDetailsCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: const Color(0xFF9CA3AF), size: 20),
+        Icon(icon, color: const Color(0xFF6B7280), size: 20),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -297,7 +311,7 @@ class _ProfileDetailsCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF9CA3AF),
+                  color: Color(0xFF6B7280),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -323,25 +337,24 @@ class _ReadOnlyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: const Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min, // Para que la columna ocupe solo lo necesario
         children: [
-          Icon(Icons.info_outline_rounded, color: Color(0xFF6B7280), size: 20),
-          SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Tu información personal es de solo lectura. Para solicitar modificaciones, contacta a un administrador del sistema.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF6B7280),
-                height: 1.4,
-              ),
+          const Icon(
+            Icons.info_outline_rounded,
+            color: Color(0xFF1A5276), // Azul corporativo para darle un toque sutil de color
+            size: 28,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Tu información personal es de solo lectura. Para solicitar modificaciones, contacta a un administrador del sistema.',
+            textAlign: TextAlign.center, // Texto centrado
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF9CA3AF), // Gris suave
+              height: 1.5,
             ),
           ),
         ],
