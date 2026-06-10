@@ -28,6 +28,7 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_prof
 // 👇 IMPORTACIÓN AGREGADA: Necesaria para el flujo de auditoría que piden tus UseCases
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
 
+import 'package:imprenta_fuentes/features/auth/presentation/pages/auth_wrapper.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/pages/login_page.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/pages/home_page.dart';
 import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuarios_page.dart';
@@ -157,8 +158,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A5276)),
         useMaterial3: true,
       ),
-      initialRoute: '/login',
+      initialRoute: '/',
       routes: {
+        '/': (context) => const AuthWrapper(),
         '/login': (context) => const LoginPage(),
         '/home': (context) => const HomePage(role: 'Operario'),
         '/gestion_usuarios': (context) {

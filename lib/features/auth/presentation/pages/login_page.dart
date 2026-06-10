@@ -100,74 +100,135 @@ class _LoginPageState extends State<LoginPage> {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: const Text(
-          'Inicio de Sesión - Imprenta Fuentes',
-        ),
+        backgroundColor: Colors.white,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Inicio de Sesión',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A1A2E),
+              ),
+            ),
+            Text(
+              'Acceso al sistema',
+              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            ),
+          ],
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+        ),
       ),
-
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Form(
           key: _formKey,
-
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 20),
-
-              // LOGO
-              Image.asset(
-                'assets/images/ImprentaFuentes.png',
-                height: 140,
-                fit: BoxFit.contain,
+              const SizedBox(height: 16),
+              
+              // LOGO NUEVO
+              Center(
+                child: Image.asset(
+                  'assets/images/ImprentaFuentes2.png',
+                  height: 120,
+                  fit: BoxFit.contain,
+                ),
               ),
+              
+              const SizedBox(height: 32),
 
-              const SizedBox(height: 40),
-
-              // RUT
-              AuthTextField(
-                controller: _rutController,
-                label: 'RUT (con guión y dígito verificador)',
-                validator: RutValidator.validate,
-              ),
-
-              const SizedBox(height: 20),
-
-              // PASSWORD
-              AuthTextField(
-                controller: _passwordController,
-                label: 'Contraseña',
-                isPassword: true,
-                validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
-              ),
-
-              const SizedBox(height: 40),
-
-              // BOTÓN LOGIN
-              vm.isLoading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: () => _onLogin(vm),
-                      child: const Text(
-                        'Ingresar',
+              Card(
+                color: Colors.white,
+                elevation: 4,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.lock_outline_rounded, color: Color(0xFF0056B3)),
+                          SizedBox(width: 8),
+                          Text(
+                            'Credenciales',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: Color(0xFF1A1A2E),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
+                      const Divider(height: 32, color: Color(0xFFE5E7EB)),
+                      
+                      // RUT
+                      AuthTextField(
+                        controller: _rutController,
+                        label: 'RUT (con guión y dígito verificador)',
+                        validator: RutValidator.validate,
+                      ),
+                      const SizedBox(height: 20),
 
-              const SizedBox(height: 15),
+                      // PASSWORD
+                      AuthTextField(
+                        controller: _passwordController,
+                        label: 'Contraseña',
+                        isPassword: true,
+                        validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
+                      ),
+                      const SizedBox(height: 32),
 
-              // RECUPERAR PASSWORD
-              TextButton(
-                onPressed: () => _showRecoveryDialog(context, vm),
-                child: const Text(
-                  '¿Olvidaste tu contraseña? Recuperar',
-                ), 
+                      // BOTÓN LOGIN
+                      vm.isLoading
+                          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0056B3)))
+                          : ElevatedButton.icon(
+                              onPressed: () => _onLogin(vm),
+                              icon: const Icon(Icons.login_rounded, size: 20, color: Colors.white),
+                              label: const Text(
+                                'Ingresar',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0056B3),
+                                foregroundColor: Colors.white,
+                                elevation: 2,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                      
+                      const SizedBox(height: 16),
+
+                      // RECUPERAR PASSWORD
+                      TextButton(
+                        onPressed: () => _showRecoveryDialog(context, vm),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF1A5276),
+                        ),
+                        child: const Text(
+                          '¿Olvidaste tu contraseña? Recuperar',
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-
-              const SizedBox(height: 20),
             ],
           ),
         ),

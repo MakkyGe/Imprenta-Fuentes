@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../domain/entities/user_entity.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthFirebaseDatasource {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -18,8 +19,26 @@ class AuthFirebaseDatasource {
   String _rutToEmail(String rut) => '${_normalizarRut(rut)}@imprentafuentes.cl';
 
   Future<UserEntity> authenticate(String rut, String password) async {
+    final rutEstandar = _normalizarRut(rut);
+    final prefs = await SharedPreferences.getInstance();
+    final attemptsKey = 'login_attempts_$rutEstandar';
+    final lockoutKey = 'lockout_until_$rutEstandar';
+
     try {
-      final rutEstandar = _normalizarRut(rut);
+      // 1. Verificación de Bloqueo Local
+      final lockoutString = prefs.getString(lockoutKey);
+      
+      if (lockoutString != null) {
+        final bloqueadoHasta = DateTime.parse(lockoutString);
+        if (DateTime.now().isBefore(bloqueadoHasta)) {
+          final diff = bloqueadoHasta.difference(DateTime.now()).inMinutes;
+          throw Exception('Demasiados intentos fallidos. Sistema bloqueado por ${diff > 0 ? diff : 1} minutos.');
+        } else {
+          // El tiempo de bloqueo ya expiró, reiniciamos los intentos
+          await prefs.remove(attemptsKey);
+          await prefs.remove(lockoutKey);
+        }
+      }
 
       // 3. Autenticación en Firebase Auth (verifica correo estandarizado y contraseña)
       final credential = await _auth.signInWithEmailAndPassword(
@@ -28,6 +47,10 @@ class AuthFirebaseDatasource {
       );
 
       final user = credential.user!;
+
+      // Si el login es exitoso, reseteamos los intentos a 0
+      await prefs.remove(attemptsKey);
+      await prefs.remove(lockoutKey);
 
       // 4. CONEXIÓN A FIRESTORE: Buscamos usando el RUT con formato "Cuerpo-DV"
       String role = 'Operario'; 
@@ -62,8 +85,25 @@ class AuthFirebaseDatasource {
       );
 
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential' || e.code == 'user-not-found') {
+         int currentAttempts = prefs.getInt(attemptsKey) ?? 0;
+         currentAttempts++;
+         
+         if (currentAttempts >= 5) {
+            final bloqueadoHasta = DateTime.now().add(const Duration(minutes: 15));
+            await prefs.setInt(attemptsKey, currentAttempts);
+            await prefs.setString(lockoutKey, bloqueadoHasta.toIso8601String());
+            throw Exception('Demasiados intentos fallidos. Sistema bloqueado por 15 minutos.');
+         } else {
+            await prefs.setInt(attemptsKey, currentAttempts);
+         }
+      }
       throw Exception(_mapFirebaseError(e.code));
     } catch (e) {
+      // Evitar sobreescribir nuestro mensaje de bloqueo si ya se lanzó como Exception
+      if (e.toString().contains('Demasiados intentos fallidos')) {
+        rethrow;
+      }
       throw Exception('Error al obtener los datos del usuario: $e');
     }
   }
@@ -102,4 +142,41 @@ class AuthFirebaseDatasource {
         'user-disabled' => 'Usuario deshabilitado.',
         _ => 'Error de autenticación. Intenta de nuevo.',
       };
+
+  Future<UserEntity?> getCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) return null;
+
+    final email = user.email!;
+    final rutEstandar = email.replaceAll('@imprentafuentes.cl', '');
+
+    try {
+      final userDoc = await _firestore.collection('usuarios').doc(rutEstandar).get();
+      if (!userDoc.exists || userDoc.data() == null) return null;
+
+      final data = userDoc.data()!;
+      final role = data['rol'] ?? data['cargo'] ?? 'Operario';
+      final nombreUsuario = data['nombre'] ?? 'Usuario';
+      
+      bool activeStatus = true;
+      if (data['isActive'] != null) {
+        activeStatus = data['isActive'] is bool ? data['isActive'] : data['isActive'].toString().toLowerCase() == 'true';
+      } else if (data['estado'] != null) {
+        activeStatus = data['estado'].toString().toLowerCase() == 'activo';
+      }
+
+      if (!activeStatus) return null;
+
+      return UserEntity(
+        id: user.uid,
+        rut: rutEstandar,
+        nombre: nombreUsuario,
+        password: '',
+        role: role,
+        isActive: activeStatus,
+      );
+    } catch (e) {
+      return null;
+    }
+  }
 }

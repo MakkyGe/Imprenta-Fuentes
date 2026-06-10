@@ -16,6 +16,22 @@ class LoginViewModel extends ChangeNotifier {
   UserEntity? _currentUser;
   UserEntity? get currentUser => _currentUser;
 
+  Future<bool> checkAuthState() async {
+    _isLoading = true;
+    notifyListeners();
+
+    final user = await authRepository.getCurrentUser();
+    
+    _isLoading = false;
+    if (user != null && user.isActive) {
+      _currentUser = user;
+      notifyListeners();
+      return true;
+    }
+    
+    notifyListeners();
+    return false;
+  }
   
   Future<String?> login(String rut, String password) async {
     if (rut.isEmpty) return "El RUT es obligatorio";
@@ -72,6 +88,12 @@ class LoginViewModel extends ChangeNotifier {
       notifyListeners();
       return false; 
     }
+  }
+
+  Future<void> logout() async {
+    await authRepository.logout();
+    _currentUser = null;
+    notifyListeners();
   }
 }
 
