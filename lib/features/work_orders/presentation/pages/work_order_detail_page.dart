@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:imprenta_fuentes/features/work_orders/presentation/pages/work_order_form_page.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../auth/presentation/viewmodels/login_viewmodel.dart';
@@ -16,6 +17,8 @@ class WorkOrderDetailPage extends StatefulWidget {
 }
 
 class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
+
+  bool _isUpdatingStatus = false;
   @override
   void initState() {
     super.initState();
@@ -25,6 +28,14 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
   }
 
   Future<void> _changeStatus(WorkOrderStatus newStatus, WorkOrder order, String rut, String role) async {
+
+
+    if (_isUpdatingStatus) return;
+
+    setState(() {
+      _isUpdatingStatus = true;
+    });
+
     final viewModel = context.read<WorkOrdersViewModel>();
     final messenger = ScaffoldMessenger.of(context);
 
@@ -39,9 +50,9 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
       
       _showSnackBar(messenger, 'Estado actualizado exitosamente.', Colors.green);
     } on ConcurrencyException catch (e) {
-      // Regla D: Capturar excepción de concurrencia, mostrar SnackBar y refrescar
+      
       _showSnackBar(messenger, e.message, Colors.red.shade800);
-      // Forzamos la recarga inmediata del documento
+     
       await viewModel.loadWorkOrderDetails(widget.orderId);
     } on InvalidTransitionException catch (e) {
       _showSnackBar(messenger, e.message, Colors.amber.shade900);
@@ -49,6 +60,12 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
       _showSnackBar(messenger, e.message, Colors.red.shade800);
     } catch (e) {
       _showSnackBar(messenger, e.toString(), Colors.red.shade800);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUpdatingStatus = false;
+        });
+      }
     }
   }
 
@@ -97,6 +114,30 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
             color: Color(0xFF1A1A2E),
           ),
         ),
+
+        actions: [
+          
+          if (userRole == 'Jefe' || userRole == 'Administrador')
+            IconButton(
+              icon: const Icon(Icons.edit_rounded, color: Color(0xFF1A1A2E)),
+              onPressed: () {
+
+                if (order != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      
+                      builder: (context) => WorkOrderFormPage(workOrder: order), 
+                    ),
+                  );
+                }
+                
+               
+              },
+            ),
+        ],
+
+
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: Color(0xFFE5E7EB)),
@@ -121,9 +162,7 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
                       const SizedBox(height: 20),
                       _buildDetailsCard(order),
                       const SizedBox(height: 20),
-                      // Filtro Visual (Regla A y F):
-                      // Solo renderizar si el usuario es Jefe O es el Operario encargado
-                      // Y la orden NO está finalizada.
+                      
                       if (_canEditStatus(order, userRut, userRole)) ...[
                         _buildStatusControlCard(order, userRut, userRole),
                         const SizedBox(height: 20),
@@ -138,8 +177,7 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
     );
   }
 
-  /// Regla A: El control se renderiza solo si es Jefe o es el Operario encargado
-  /// Regla F: Si la orden está finalizada, se bloquea/oculta cualquier control de edición
+  
   bool _canEditStatus(WorkOrder order, String userRut, String userRole) {
     if (order.status == WorkOrderStatus.finalizada) return false;
     if (userRole == 'Jefe' || userRole == 'Administrador') return true;
@@ -323,7 +361,8 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
                   final color = _statusColor(status);
 
                   return ElevatedButton.icon(
-                    onPressed: () => _changeStatus(status, order, rut, role),
+          
+                    onPressed: _isUpdatingStatus ? null : () => _changeStatus(status, order, rut, role),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: color,
                       foregroundColor: Colors.white,
@@ -331,7 +370,17 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    icon: Icon(_getStatusIcon(status), size: 18),
+                   
+                    icon: _isUpdatingStatus
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white, 
+                            ),
+                          )
+                        : Icon(_getStatusIcon(status), size: 18),
                     label: Text(
                       statusName,
                       style: const TextStyle(fontWeight: FontWeight.bold),
@@ -419,7 +468,7 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
                 itemCount: order.historial.length,
                 separatorBuilder: (context, index) => const Divider(height: 20, color: Color(0xFFF3F4F6)),
                 itemBuilder: (context, index) {
-                  // Mostrar en orden cronológico inverso (el más reciente primero)
+                  
                   final historyItem = order.historial[order.historial.length - 1 - index];
                   final fechaStr = DateFormat('dd/MM/yyyy HH:mm').format(historyItem.fecha);
                   final statusName = _getStatusDisplayNameFromString(historyItem.nuevoEstado);

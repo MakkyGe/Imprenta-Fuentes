@@ -44,26 +44,37 @@ class WorkOrderRepositoryImpl implements WorkOrderRepository {
         throw ConcurrencyException();
       }
 
+      
+      final String? operatorRut = data['encargado'] as String?;
+
       final int nextVersion = currentVersion + 1;
 
       final historyItem = {
         'nuevoEstado': newStatus.name,
         'usuarioId': userRut,
-        'fecha': FieldValue.serverTimestamp(),
+        'fecha': Timestamp.now(),
       };
 
+      
       transaction.update(docRef, {
         'status': newStatus.name,
         'version': nextVersion,
         'historial': FieldValue.arrayUnion([historyItem]),
       });
+
+      
+      if (newStatus == WorkOrderStatus.finalizada && operatorRut != null) {
+        final userRef = db.collection('usuarios').doc(operatorRut);
+        transaction.update(userRef, {
+          'isAvailable': true,
+        });
+      }
     });
   }
 
   @override
   Future<List<WorkOrder>> getWorkOrders({required String userId, required String userRole}) async {
-    // Al retornar List<WorkOrderModel> de Firestore, Dart realiza el casting automático 
-    // a List<WorkOrder> ya que WorkOrderModel extiende de WorkOrder.
+    
     return await datasource.getWorkOrders(userId: userId, userRole: userRole);
   }
 
