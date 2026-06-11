@@ -43,6 +43,7 @@ import 'package:imprenta_fuentes/features/attendance/data/repositories/attendanc
 import 'package:imprenta_fuentes/features/attendance/domain/usecases/register_attendance_usecase.dart';
 import 'package:imprenta_fuentes/features/attendance/presentation/viewmodels/attendance_viewmodel.dart';
 import 'package:imprenta_fuentes/features/attendance/presentation/pages/attendance_page.dart';
+import 'package:imprenta_fuentes/features/work_orders/domain/usecases/create_work_order_usecase.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,10 @@ void main() async {
 
   // Inicialización de SharedPreferences para persistencia local de asistencia
   final sharedPreferences = await SharedPreferences.getInstance();
+
+  
+
+  
 
   // 1. Inicializamos el origen de datos de auditoría requerido
   final auditDatasource = AuditFirestoreDatasource();
@@ -76,6 +81,10 @@ void main() async {
     datasource: WorkOrderFirestoreDatasource(),
   );
   final updateWorkOrderStatusUseCase = UpdateWorkOrderStatusUseCase(
+    workOrderRepository: workOrderRepository,
+    userRepository: userRepository,
+  );
+  final createWorkOrderUseCase = CreateWorkOrderUseCase(
     workOrderRepository: workOrderRepository,
     userRepository: userRepository,
   );
@@ -136,6 +145,7 @@ void main() async {
           create: (_) => WorkOrdersViewModel(
             workOrderRepository: workOrderRepository,
             updateWorkOrderStatusUseCase: updateWorkOrderStatusUseCase,
+            createWorkOrderUseCase: createWorkOrderUseCase,
           ),
         ),
       ],

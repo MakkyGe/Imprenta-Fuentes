@@ -13,8 +13,7 @@ class UserFirestoreDatasource {
     return snapshot.docs.map((doc) => _fromDoc(doc)).toList();
   }
 
-  /// Optimizado: Como el documento usa el RUT como ID, 
-  /// buscamos directamente por documento en lugar de un query .where()
+  
   Future<UserProfile?> getProfileByRut(String rut) async {
     final doc = await _db.collection(_collection).doc(rut).get();
     if (!doc.exists) return null;
@@ -58,7 +57,7 @@ class UserFirestoreDatasource {
   UserProfile _fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     
-    // Control y parseo seguro del campo de fecha para evitar bloqueos por nulidad o mal formato
+    
     DateTime fechaValida = DateTime.now();
     if (data['fechaCreacion'] != null) {
       if (data['fechaCreacion'] is Timestamp) {
@@ -69,7 +68,7 @@ class UserFirestoreDatasource {
     }
 
     return UserProfile(
-      rut: data['rut'] ?? doc.id, // Si no viene el campo rut en el cuerpo, usa el ID del documento
+      rut: data['rut'] ?? doc.id, 
       nombre: data['nombre'] ?? 'Sin Nombre',
       correo: data['correo'] ?? '',
       cargo: data['cargo'] ?? '',
@@ -92,6 +91,7 @@ class UserFirestoreDatasource {
         'sueldoBase': profile.sueldoBase,
         'isActive': profile.isActive,
         'isDeleted': profile.isDeleted,
+        'isAvailable': true,
         'password': profile.password,
         'creadoPorUserId': profile.creadoPorUserId,
         'fechaCreacion': Timestamp.fromDate(profile.fechaCreacion), 
