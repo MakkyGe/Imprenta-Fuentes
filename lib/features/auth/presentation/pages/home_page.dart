@@ -416,7 +416,10 @@ class _HomePageState extends State<HomePage> {
             ],
             const Spacer(),
             ElevatedButton.icon(
-              onPressed: () {
+              onPressed: () async {
+                final vm = Provider.of<LoginViewModel>(context, listen: false);
+                await vm.logout();
+                if (!context.mounted) return;
                 Navigator.pushReplacementNamed(context, '/login');
               },
               icon: const Icon(Icons.logout_rounded),

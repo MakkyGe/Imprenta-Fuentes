@@ -17,4 +17,14 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = await datasource.authenticate(rut, password);
     return user;
   }
+
+  @override
+  Future<UserEntity?> getCurrentUser() async {
+    return await datasource.getCurrentUser();
+  }
+
+  @override
+  Future<void> logout() async {
+    await datasource.signOut();
+  }
 }

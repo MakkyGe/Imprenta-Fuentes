@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../security/presentation/pages/permissions_page.dart';
 
 import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../../../auth/presentation/viewmodels/login_viewmodel.dart';
 import '../../../../core/utils/rut_validator.dart';
 import '../../domain/entities/user_profile.dart';
 import '../viewmodels/admin_profile_viewmodel.dart';
@@ -358,7 +359,12 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
               TextButton.icon(
                 icon: const Icon(Icons.logout, color: Colors.grey),
                 label: const Text('Cerrar Sesión', style: TextStyle(color: Colors.grey, fontSize: 16)),
-                onPressed: () => Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false),
+                onPressed: () async {
+                  final vm = Provider.of<LoginViewModel>(context, listen: false);
+                  await vm.logout();
+                  if (!context.mounted) return;
+                  Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+                },
               ),
             ],
           ),
