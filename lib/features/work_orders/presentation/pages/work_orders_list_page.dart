@@ -5,6 +5,7 @@ import '../../../auth/presentation/viewmodels/login_viewmodel.dart';
 import '../../domain/entities/work_order.dart';
 import '../viewmodels/work_orders_viewmodel.dart';
 import 'work_order_detail_page.dart';
+import 'work_order_form_page.dart';
 
 class WorkOrdersListPage extends StatefulWidget {
   const WorkOrdersListPage({super.key});
@@ -39,7 +40,7 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
     final userSession = context.watch<LoginViewModel>().currentUser;
     final workOrdersViewModel = context.watch<WorkOrdersViewModel>();
     
-    // Filtrar localmente por descripción o RUT encargado
+    
     final filteredOrders = workOrdersViewModel.workOrders.where((order) {
       final query = _searchQuery.toLowerCase();
       return order.description.toLowerCase().contains(query) ||
@@ -86,6 +87,23 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
           child: Divider(height: 1, color: Color(0xFFE5E7EB)),
         ),
       ),
+      floatingActionButton: workOrdersViewModel.isJefe 
+        ? FloatingActionButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const WorkOrderFormPage(),
+                ),
+              ).then((_) {
+                _refreshList(); 
+              });
+            },
+            backgroundColor: const Color(0xFF1F618D), 
+            child: const Icon(Icons.add, color: Colors.white),
+          )
+        : null,
+
       body: workOrdersViewModel.isLoading
           ? const Center(
               child: Column(
@@ -154,11 +172,11 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
 
     return Card(
       color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 3,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE5E7EB)),
+        
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -169,35 +187,37 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
               builder: (context) => WorkOrderDetailPage(orderId: order.id),
             ),
           );
-          _refreshList(); // Refrescar la lista al regresar
+          _refreshList(); 
         },
         child: Padding(
-          padding: const EdgeInsets.all(18.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  
+                  Expanded(
                     child: Text(
-                      'Prioridad ${order.priority.name.toUpperCase()}',
-                      style: TextStyle(
-                        fontSize: 10,
+                      order.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: priorityColor,
+                        color: Color(0xFF1A1A2E),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
+                      color: Colors.transparent,
+                      border: Border.all(color: statusColor, width: 1.0),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -211,25 +231,41 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                order.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: Color(0xFF1A1A2E),
+
+              const SizedBox(height: 4), 
+
+              
+              RichText(
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black, 
+                  ),
+                  children: [
+                    const TextSpan(text: 'Prioridad: '),
+                    TextSpan(
+                      text: order.priority.name.toUpperCase(),
+                      style: TextStyle(
+                        
+                        color: priorityColor.withValues(alpha: 0.8), 
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Divider(height: 24, color: Color(0xFFE5E7EB)),
+
+              const SizedBox(height: 16), 
+
+              
               Row(
                 children: [
                   Expanded(
                     child: _buildInfoItem(
                       icon: Icons.person_outline_rounded,
                       label: 'ENCARGADO',
-                      value: order.workerRut,
+                      value: order.workerRut 
                     ),
                   ),
                   Expanded(
@@ -293,9 +329,15 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
         WorkOrderStatus.finalizada => const Color(0xFF27AE60),
       };
 
-  Color _priorityColor(Priority priority) => switch (priority) {
-        Priority.baja => const Color(0xFF27AE60),
-        Priority.media => const Color(0xFFD35400),
-        Priority.alta => const Color(0xFFC0392B),
-      };
+  Color _priorityColor(Priority priority) {
+    switch (priority) {
+      case Priority.alta:
+        return const Color(0xFFD32F2F); // Un rojo más elegante y menos brillante
+      case Priority.media:
+        return const Color(0xFFF57C00); // Un naranja tipo ámbar que no satura
+      case Priority.baja:
+        return const Color(0xFF616161); // Un gris oscuro/neutro para que no sea verde
+      
+    }
+  }
 }

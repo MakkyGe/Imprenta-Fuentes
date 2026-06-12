@@ -68,6 +68,9 @@ class UserProfileDto {
       'fechaUltimaModificacion': fechaUltimaModificacion,
       'modificadoPorUserId': modificadoPorUserId,
       'password': password, 
+      'isAvailable': true,
+      
+
     };
   }
 
