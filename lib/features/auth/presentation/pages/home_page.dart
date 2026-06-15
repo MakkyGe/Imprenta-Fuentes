@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:imprenta_fuentes/features/auth/presentation/viewmodels/auth_listener.dart';
 import 'package:imprenta_fuentes/features/security/data/datasources/permissions_remote_datasource.dart';
@@ -32,15 +33,20 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  StreamSubscription? _permissionSubscription;
+
   @override
   void initState() {
     super.initState();
-
-    
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      listenToPermissionChanges(context);
+      _permissionSubscription = listenToPermissionChanges(context);
     });
+  }
+
+  @override
+  void dispose() {
+    _permissionSubscription?.cancel();
+    super.dispose();
   }
 
   @override
