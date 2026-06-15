@@ -16,14 +16,14 @@ class _AttendancePageState extends State<AttendancePage> {
   @override
   void initState() {
     super.initState();
-    // Cargar la última marca registrada de la base de datos para recuperar el estado
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AttendanceViewModel>().loadLastMark(widget.userRut);
     });
   }
 
   String _formatDateTime(DateTime dateTime) {
-    // Estandarizar fecha a hora local del dispositivo para mostrarla al usuario
+    
     final localTime = dateTime.toLocal();
     final day = localTime.day.toString().padLeft(2, '0');
     final month = localTime.month.toString().padLeft(2, '0');
@@ -68,7 +68,7 @@ class _AttendancePageState extends State<AttendancePage> {
         final actionText = type == MarkType.entrada ? "Entrada" : "Salida";
         _showSafeSnackBar("$actionText registrada correctamente.", isError: false);
       } else {
-        // Mostrar error únicamente en el SnackBar que se autodescarta
+        
         final cleanMsg = viewModel.errorMessage?.replaceAll('Exception: ', '') ?? 'Ocurrió un error inesperado';
         _showSafeSnackBar(cleanMsg, isError: true);
       }
@@ -124,7 +124,7 @@ class _AttendancePageState extends State<AttendancePage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Banner permanente si la app detecta que no hay conexión a internet
+              
               if (viewModel.isOffline)
                 Container(
                   color: Colors.amber.shade700,
@@ -158,7 +158,7 @@ class _AttendancePageState extends State<AttendancePage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 10),
-                      // Datos del Trabajador Card
+                      
                       Card(
                         color: Colors.white,
                         elevation: 0,
@@ -192,12 +192,12 @@ class _AttendancePageState extends State<AttendancePage> {
 
                       const SizedBox(height: 20),
 
-                      // Tarjeta de Estado de Asistencia (Feedback persistente e interactivo)
+                      
                       _buildStatusCard(viewModel),
 
                       const SizedBox(height: 20),
 
-                      // Card de Acciones (Botones de Marcado)
+                      
                       Card(
                         color: Colors.white,
                         elevation: 0,
@@ -244,7 +244,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    // Botón Entrada
+                                    
                                     TextButton.icon(
                                       onPressed: () => _handlePunch(viewModel, MarkType.entrada),
                                       icon: const Icon(Icons.login_rounded, size: 20, color: Color(0xFF2E7D32)),
@@ -265,7 +265,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                       ),
                                     ),
                                     const SizedBox(height: 14),
-                                    // Botón Salida
+                                    
                                     TextButton.icon(
                                       onPressed: () => _handlePunch(viewModel, MarkType.salida),
                                       icon: const Icon(Icons.logout_rounded, size: 20, color: Color(0xFFE65100)),

@@ -67,7 +67,8 @@ class _MyProfilePageState extends State<MyProfilePage> {
               ? _ErrorView(message: viewModel.errorMessage!)
               : viewModel.myProfile == null
                   ? const _ErrorView(message: 'No se encontró información del perfil.')
-                  : Padding(
+                  : SingleChildScrollView(
+                    child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Column(
                         children: [
@@ -83,11 +84,12 @@ class _MyProfilePageState extends State<MyProfilePage> {
                             email: viewModel.myProfile!.correo,
                             cargo: viewModel.myProfile!.cargo,
                           ),
-                          const Spacer(),
+                          const SizedBox(height: 32),
                           const _ReadOnlyNotice(),
                         ],
                       ),
                     ),
+                  )
     );
   }
 }
@@ -340,20 +342,20 @@ class _ReadOnlyNotice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Para que la columna ocupe solo lo necesario
+        mainAxisSize: MainAxisSize.min, 
         children: [
           const Icon(
             Icons.info_outline_rounded,
-            color: Color(0xFF1A5276), // Azul corporativo para darle un toque sutil de color
+            color: Color(0xFF1A5276),
             size: 28,
           ),
           const SizedBox(height: 12),
           const Text(
             'Tu información personal es de solo lectura. Para solicitar modificaciones, contacta a un administrador del sistema.',
-            textAlign: TextAlign.center, // Texto centrado
+            textAlign: TextAlign.center, 
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF9CA3AF), // Gris suave
+              color: Color(0xFF9CA3AF), 
               height: 1.5,
             ),
           ),

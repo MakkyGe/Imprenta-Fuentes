@@ -19,7 +19,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     required this.localDataSource,
     required this.networkInfo,
   }) {
-    // Escuchamos los cambios en el estado de red para sincronizar marcas pendientes
+    
     _networkSubscription = networkInfo.onConnectivityChanged.listen((isConnected) {
       if (isConnected) {
         _syncPendingRecords();
@@ -27,7 +27,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     });
   }
 
-  /// Libera la suscripción a los eventos de red si es destruido
+  
   void dispose() {
     _networkSubscription?.cancel();
   }
@@ -38,7 +38,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     final model = AttendanceMarkModel.fromEntity(mark);
 
     if (isConnected) {
-      // Marcamos como sincronizada al guardarla directamente en la nube
+      
       final onlineMark = AttendanceMarkModel(
         id: model.id,
         userId: model.userId,
@@ -48,7 +48,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
       );
       await remoteDataSource.saveRecord(onlineMark);
     } else {
-      // Guardamos localmente indicando que está pendiente de sincronizar
+      
       final offlineMark = AttendanceMarkModel(
         id: model.id,
         userId: model.userId,
@@ -71,16 +71,16 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
           return remoteRecord;
         }
       } catch (e) {
-        // En caso de que Firestore falle a pesar de estar conectado (e.g. timeout)
+      
         debugPrint("Error consultando último registro remoto: $e. Consultando base local...");
       }
     }
 
-    // Si está desconectado o falla Firebase, leemos los registros de la cola local
+    
     final localRecords = await localDataSource.getPendingRecords();
     final userLocalRecords = localRecords.where((r) => r.userId == userId).toList();
     if (userLocalRecords.isNotEmpty) {
-      // Ordenamos para obtener la más reciente en el tope
+      
       userLocalRecords.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return userLocalRecords.first;
     }
@@ -88,7 +88,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     return null;
   }
 
-  /// Sincroniza marcas almacenadas localmente a Cloud Firestore usando un lote (WriteBatch)
+  
   Future<void> _syncPendingRecords() async {
     try {
       final pending = await localDataSource.getPendingRecords();
@@ -97,7 +97,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
       final models = pending.map((e) => AttendanceMarkModel.fromEntity(e)).toList();
       await remoteDataSource.saveBatchRecords(models);
       
-      // Si la carga fue exitosa, limpiamos las marcas locales
+      
       await localDataSource.clearPendingRecords();
       debugPrint("Sincronización exitosa en background: ${models.length} marcas registradas en la nube.");
     } catch (e) {

@@ -332,11 +332,11 @@ class _WorkOrdersListPageState extends State<WorkOrdersListPage> {
   Color _priorityColor(Priority priority) {
     switch (priority) {
       case Priority.alta:
-        return const Color(0xFFD32F2F); // Un rojo más elegante y menos brillante
+        return const Color(0xFFD32F2F); 
       case Priority.media:
-        return const Color(0xFFF57C00); // Un naranja tipo ámbar que no satura
+        return const Color(0xFFF57C00); 
       case Priority.baja:
-        return const Color(0xFF616161); // Un gris oscuro/neutro para que no sea verde
+        return const Color(0xFF616161); 
       
     }
   }

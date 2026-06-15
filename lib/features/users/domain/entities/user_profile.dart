@@ -12,13 +12,13 @@ class UserProfile {
   final bool isActive;
   final bool isDeleted;
 
-  // Campos para el Criterio de Auditoría
+  
   final DateTime fechaCreacion;
   final String creadoPorUserId; 
   final DateTime? fechaUltimaModificacion;
   final String? modificadoPorUserId; 
 
-  // Campo para la contraseña real
+  
   final String password; 
 
   UserProfile({

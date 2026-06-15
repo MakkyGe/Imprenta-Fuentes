@@ -19,7 +19,7 @@ class RolePermissionDto {
     this.updatedAt,
   });
 
-  // --- Traducir de JSON (Map de Firestore) a DTO ---
+  
   factory RolePermissionDto.fromJson(Map<String, dynamic> json) {
     return RolePermissionDto(
       rol: json['rol'] as String? ?? '',
@@ -28,14 +28,14 @@ class RolePermissionDto {
       canRead: json['canRead'] as bool? ?? false,
       canUpdate: json['canUpdate'] as bool? ?? false,
       canDelete: json['canDelete'] as bool? ?? false,
-      // 🔥 Mantenemos la conversión segura del Timestamp de Firebase
+      
       updatedAt: json['updatedAt'] != null 
           ? (json['updatedAt'] as Timestamp).toDate() 
           : null,
     );
   }
 
-  // --- Traducir de DTO a JSON (Map para guardar) ---
+  
   Map<String, dynamic> toJson() {
     return {
       'rol': rol,
@@ -48,7 +48,7 @@ class RolePermissionDto {
     };
   }
 
-  // --- Traducir de DTO a Entidad de Dominio ---
+  
   RolePermission toDomain() {
     return RolePermission(
       rol: rol,
@@ -60,7 +60,7 @@ class RolePermissionDto {
     );
   }
 
-  // --- Traducir de Entidad de Dominio a DTO ---
+  
   factory RolePermissionDto.fromDomain(RolePermission domain) {
     return RolePermissionDto(
       rol: domain.rol,
@@ -69,7 +69,7 @@ class RolePermissionDto {
       canRead: domain.canRead,
       canUpdate: domain.canUpdate,
       canDelete: domain.canDelete,
-      updatedAt: DateTime.now(), // Se le asigna la fecha actual al instanciar desde el dominio para guardar
+      updatedAt: DateTime.now(),
     );
   }
 }

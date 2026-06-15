@@ -124,320 +124,323 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
-            Text(
-              '¡Bienvenido, ${userSession?.role ?? "Usuario"}!',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'Rol asignado: ${userSession?.role ?? "Sin Rol"}',
-              style: const TextStyle(
-                color: Colors.grey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 30),
-            if (isAdministrator) ...[
-              const SizedBox(height: 8),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.co_present_outlined,
-                    color: Color(0xFF1A5276),
-                    size: 32,
-                  ),
-                  title: const Text(
-                    'Registro de Asistencia',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text(
-                    'Marcar tu entrada y salida del turno.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.pushNamed(
-                      context,
-                      '/attendance',
-                      arguments: adminRut,
-                    );
-                  },
+
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 10),
+              Text(
+                '¡Bienvenido, ${userSession?.role ?? "Usuario"}!',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.assignment_outlined,
-                    color: Color(0xFF1A5276),
-                    size: 32,
-                  ),
-                  title: const Text(
-                    'Órdenes de Trabajo',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text(
-                    'Ver listado y cambiar el estado de las órdenes.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.pushNamed(context, '/work_orders');
-                  },
+              Text(
+                'Rol asignado: ${userSession?.role ?? "Sin Rol"}',
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 16),
-              
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 30),
+              if (isAdministrator) ...[
+                const SizedBox(height: 8),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.co_present_outlined,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Registro de Asistencia',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Marcar tu entrada y salida del turno.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/attendance',
+                        arguments: adminRut,
+                      );
+                    },
+                  ),
                 ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.people_alt_rounded,
-                    color: Color(0xFF1A5276),
-                    size: 32,
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  title: const Text(
-                    'Gestión de Usuarios',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.assignment_outlined,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Órdenes de Trabajo',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Ver listado y cambiar el estado de las órdenes.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.pushNamed(context, '/work_orders');
+                    },
                   ),
-                  subtitle: const Text(
-                    'Administrar, editar y dar de baja perfiles.',
+                ),
+                const SizedBox(height: 16),
+                
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChangeNotifierProvider(
-                          create: (_) => UsersViewModel(
-                            repository: repository,
-                            editUseCase: EditUserProfileUseCase(repository, auditDatasource),
-                            deactivateUseCase: DeactivateUserProfileUseCase(repository),
-                            deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
-                            createUseCase: CreateUserProfileUseCase(repository),
-                          )..loadUsers(),
-                          child: GestionUsuariosPage(adminRut: adminRut),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.people_alt_rounded,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Gestión de Usuarios',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Administrar, editar y dar de baja perfiles.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChangeNotifierProvider(
+                            create: (_) => UsersViewModel(
+                              repository: repository,
+                              editUseCase: EditUserProfileUseCase(repository, auditDatasource),
+                              deactivateUseCase: DeactivateUserProfileUseCase(repository),
+                              deleteUseCase: DeleteUserProfileUseCase(repository, auditDatasource),
+                              createUseCase: CreateUserProfileUseCase(repository),
+                            )..loadUsers(),
+                            child: GestionUsuariosPage(adminRut: adminRut),
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.shield_outlined,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Seguridad y Permisos',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Gestionar roles y configuración del sistema.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) {
+                            final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
+                            return ChangeNotifierProvider(
+                              create: (_) => PermissionsViewModel(
+                                GetPermissionsByRoleUseCase(permissionsRepo),
+                                UpdateRolePermissionUseCase(permissionsRepo),
+                              ),
+                              child: const PermissionsPage(),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.shield_outlined,
-                    color: Color(0xFF1A5276),
-                    size: 32,
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  title: const Text(
-                    'Seguridad y Permisos',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.person_outline,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Mi Perfil',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Ver tu información personal.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProfilePage(),
+                        ),
+                      );
+                    },
                   ),
-                  subtitle: const Text(
-                    'Gestionar roles y configuración del sistema.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) {
-                          final permissionsRepo = PermissionsRepositoryImpl(PermissionsRemoteDatasource());
-                          return ChangeNotifierProvider(
-                            create: (_) => PermissionsViewModel(
-                              GetPermissionsByRoleUseCase(permissionsRepo),
-                              UpdateRolePermissionUseCase(permissionsRepo),
-                            ),
-                            child: const PermissionsPage(),
-                          );
-                        },
-                      ),
-                    );
-                  },
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              ] else ...[
+                
+                const SizedBox(height: 8),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.co_present_outlined,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Registro de Asistencia',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Marcar tu entrada y salida del turno.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context, 
+                        '/attendance', 
+                        arguments: adminRut,
+                      );
+                    },
+                  ),
                 ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.person_outline,
-                    color: Color(0xFF1A5276),
-                    size: 32,
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  title: const Text(
-                    'Mi Perfil',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.assignment_outlined,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Órdenes de Trabajo',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Ver listado y cambiar el estado de las órdenes asignadas.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.pushNamed(context, '/work_orders');
+                    },
                   ),
-                  subtitle: const Text(
-                    'Ver tu información personal.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MyProfilePage(),
-                      ),
-                    );
-                  },
                 ),
-              ),
-            ] else ...[
-              
-              const SizedBox(height: 8),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.person_outline,
+                      color: Color(0xFF1A5276),
+                      size: 32,
+                    ),
+                    title: const Text(
+                      'Mi Perfil',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Ver tu información personal.',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProfilePage(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.co_present_outlined,
-                    color: Color(0xFF1A5276),
-                    size: 32,
-                  ),
-                  title: const Text(
-                    'Registro de Asistencia',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text(
-                    'Marcar tu entrada y salida del turno.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.pushNamed(
-                      context, 
-                      '/attendance', 
-                      arguments: adminRut,
-                    );
-                  },
+              ],
+              const SizedBox(height: 32),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  final vm = Provider.of<LoginViewModel>(context, listen: false);
+                  await vm.logout();
+                  if (!context.mounted) return;
+                  Navigator.pushReplacementNamed(context, '/login');
+                },
+                icon: const Icon(Icons.logout_rounded),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                  foregroundColor: Theme.of(context).colorScheme.error,
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.assignment_outlined,
-                    color: Color(0xFF1A5276),
-                    size: 32,
-                  ),
-                  title: const Text(
-                    'Órdenes de Trabajo',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text(
-                    'Ver listado y cambiar el estado de las órdenes asignadas.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.pushNamed(context, '/work_orders');
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.person_outline,
-                    color: Color(0xFF1A5276),
-                    size: 32,
-                  ),
-                  title: const Text(
-                    'Mi Perfil',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text(
-                    'Ver tu información personal.',
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MyProfilePage(),
-                      ),
-                    );
-                  },
-                ),
+                label: const Text('Cerrar Sesión Activa'),
               ),
             ],
-            const Spacer(),
-            ElevatedButton.icon(
-              onPressed: () async {
-                final vm = Provider.of<LoginViewModel>(context, listen: false);
-                await vm.logout();
-                if (!context.mounted) return;
-                Navigator.pushReplacementNamed(context, '/login');
-              },
-              icon: const Icon(Icons.logout_rounded),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                foregroundColor: Theme.of(context).colorScheme.error,
-              ),
-              label: const Text('Cerrar Sesión Activa'),
-            ),
-          ],
+          ),
         ),
-      ),
+      )
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// Importaciones absolutas basadas en la estructura real de tu proyecto
+
 import 'package:imprenta_fuentes/features/users/domain/entities/user_profile.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 
@@ -12,7 +12,7 @@ class RegisterViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  /// Método para registrar un nuevo perfil con auditoría automática y contraseña real
+  
   Future<String?> registerUser({
     required String rut,
     required String nombre,
@@ -23,7 +23,7 @@ class RegisterViewModel extends ChangeNotifier {
     required String password,          
     required String confirmPassword,  
   }) async {
-    // Validaciones lógicas iniciales
+   
     if (password != confirmPassword) {
       return 'Las contraseñas ingresadas no coinciden.';
     }
@@ -35,7 +35,7 @@ class RegisterViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Creamos la entidad base limpia aplicando .trim() al RUT, nombre, correo y agregando la clave
+      
       final newProfile = UserProfile(
         rut: rut.trim(), 
         nombre: nombre.trim(),
@@ -49,16 +49,16 @@ class RegisterViewModel extends ChangeNotifier {
         password: password, 
       );
 
-      // Ejecutamos el caso de uso
+      
       await createUserProfileUseCase.execute(newProfile, password, adminRut);
 
       _isLoading = false;
       notifyListeners();
-      return null; // Éxito
+      return null;
     } catch (e) {
       _isLoading = false;
       notifyListeners();
-      // Retornamos el mensaje de error limpio sin el prefijo "Exception: "
+      
       return e.toString().replaceAll('Exception: ', '');
     }
   }

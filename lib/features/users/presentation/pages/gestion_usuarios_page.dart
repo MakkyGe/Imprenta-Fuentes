@@ -29,7 +29,7 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
     final usersViewModel = context.watch<UsersViewModel>();
     final colors = Theme.of(context).colorScheme;
     
-    // Filtrar localmente por RUT o por Nombre
+    
     final filteredUsers = usersViewModel.users.where((user) {
       final query = _searchQuery.toLowerCase();
       return user.nombre.toLowerCase().contains(query) ||
@@ -251,8 +251,8 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                                   builder: (context) => UserFormPage(
                                                     user: user,
                                                     adminRut: widget.adminRut,
-                                                  ), // UserFormPage
-                                                ), // MaterialPageRoute
+                                                  ), 
+                                                ), 
                                               );
                                               if (context.mounted) {
                                                 context.read<UsersViewModel>().loadUsers();
@@ -264,11 +264,11 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                               style: TextStyle(color: Color(0xFF1A5276), fontWeight: FontWeight.w600, fontSize: 13),
                                             ),
                                             style: TextButton.styleFrom(
-                                              // Quitamos el backgroundColor para hacerlo estilo "Ghost"
+                                              
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
-                                          ), // TextButton.icon
+                                          ), 
                                           
                                           const SizedBox(width: 8),
                                           
@@ -280,11 +280,11 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                               style: TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.w600, fontSize: 13),
                                             ),
                                             style: TextButton.styleFrom(
-                                              // Quitamos el backgroundColor para quitar el fondo rojo claro
+                                              
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
-                                          ), // TextButton.icon
+                                          ), 
                                         ],
                                       )
                                     ],
@@ -341,7 +341,7 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
               color: Color(0xFF374151),
             ),
             maxLines: 1,
-            overflow: TextOverflow.ellipsis, // Evita desbordes de texto
+            overflow: TextOverflow.ellipsis, 
           ),
         ),
       ],

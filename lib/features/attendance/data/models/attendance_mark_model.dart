@@ -10,7 +10,7 @@ class AttendanceMarkModel extends AttendanceMark {
     super.isSynchronized = false,
   });
 
-  /// Crea una instancia del modelo desde un mapa de Firestore
+  
   factory AttendanceMarkModel.fromJson(Map<String, dynamic> json, String documentId) {
     final typeString = json['type'] as String? ?? 'entrada';
     final type = MarkType.values.firstWhere(
@@ -39,7 +39,7 @@ class AttendanceMarkModel extends AttendanceMark {
     );
   }
 
-  /// Convierte el modelo a un mapa compatible con Firestore
+  
   Map<String, dynamic> toJson() {
     return {
       'userId': userId,
@@ -49,7 +49,7 @@ class AttendanceMarkModel extends AttendanceMark {
     };
   }
 
-  /// Convierte el modelo a un mapa JSON plano para base de datos local (SQLite o SharedPreferences)
+  
   Map<String, dynamic> toLocalJson() {
     return {
       'id': id,
@@ -60,7 +60,7 @@ class AttendanceMarkModel extends AttendanceMark {
     };
   }
 
-  /// Crea una instancia del modelo desde un mapa JSON plano local
+  
   factory AttendanceMarkModel.fromLocalJson(Map<String, dynamic> json) {
     final typeString = json['type'] as String? ?? 'entrada';
     final type = MarkType.values.firstWhere(
@@ -77,7 +77,7 @@ class AttendanceMarkModel extends AttendanceMark {
     );
   }
 
-  /// Genera un modelo a partir de la entidad del dominio
+  
   factory AttendanceMarkModel.fromEntity(AttendanceMark entity) {
     return AttendanceMarkModel(
       id: entity.id,

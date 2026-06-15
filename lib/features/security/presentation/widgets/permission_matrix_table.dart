@@ -4,7 +4,7 @@ import '../../domain/entities/role_permission.dart';
 class PermissionMatrixTable extends StatelessWidget {
   final List<RolePermission> permissions;
   final String selectedRole;
-  final bool isSaving; // <-- NUEVO: Estado global de carga (Cargando)
+  final bool isSaving; 
   final void Function(String modulo, String action, bool value) onToggle;
 
   const PermissionMatrixTable({
@@ -12,7 +12,7 @@ class PermissionMatrixTable extends StatelessWidget {
     required this.permissions,
     required this.selectedRole,
     required this.onToggle,
-    this.isSaving = false, // Por defecto no está cargando
+    this.isSaving = false, 
   });
 
   static const _actions = ['Crear', 'Leer', 'Editar', 'Eliminar'];
@@ -29,7 +29,7 @@ class PermissionMatrixTable extends StatelessWidget {
                 permission: permission,
                 role: selectedRole,
                 actions: _actions,
-                isSaving: isSaving, // <-- Propagación del estado
+                isSaving: isSaving, 
                 onToggle: onToggle,
               )),
           const SizedBox(height: 8),
@@ -108,7 +108,7 @@ class _ModuleRow extends StatelessWidget {
   final RolePermission permission;
   final String role;
   final List<String> actions;
-  final bool isSaving; // <-- NUEVO
+  final bool isSaving; 
   final void Function(String, String, bool) onToggle;
 
   const _ModuleRow({
@@ -230,7 +230,7 @@ class _ModuleRow extends StatelessWidget {
                     action: action,
                     value: blocked ? false : currentValue,
                     isBlocked: blocked,
-                    isLoading: isSaving, // <-- Asignación de estado
+                    isLoading: isSaving, 
                     onChanged: (blocked || isSaving) 
                         ? null 
                         : (val) => onToggle(permission.modulo, action, val),
@@ -249,7 +249,7 @@ class _ActionCell extends StatelessWidget {
   final String action;
   final bool value;
   final bool isBlocked;
-  final bool isLoading; // <-- NUEVO
+  final bool isLoading; 
   final ValueChanged<bool>? onChanged;
 
   const _ActionCell({
@@ -273,9 +273,9 @@ class _ActionCell extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // ESTADOS DE JIRA: Manejo del elemento visual interactivo
+        
         SizedBox(
-          height: 38, // Mantiene la misma altura para evitar saltos bruscos en la UI
+          height: 38, 
           child: Center(
             child: isLoading
                 ? SizedBox(
@@ -290,7 +290,7 @@ class _ActionCell extends StatelessWidget {
                     scale: 0.78,
                     child: Switch(
                       value: isBlocked ? false : value,
-                      onChanged: onChanged, // Inactivo si es null (bloqueado o guardando)
+                      onChanged: onChanged, 
                       activeThumbColor: Colors.white,
                       activeTrackColor: _activeColor,
                       inactiveThumbColor: isBlocked ? const Color(0xFFE5E7EB) : const Color(0xFFD1D5DB),

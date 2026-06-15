@@ -22,10 +22,10 @@ class PermissionsViewModel extends ChangeNotifier {
   String get selectedRole => _selectedRole;
   List<RolePermission> get permissions => _permissions;
 
-  // Lista de roles disponibles (estandarizados con el dominio)
+  
   final List<String> availableRoles = ['Administrador', 'Jefe', 'Operario'];
 
-  // Lista de módulos (estandarizados con el dominio de Luciano)
+  
   final List<String> availableModules = [
     'Gestión de Usuarios',
     'Control de Producción',
@@ -45,14 +45,14 @@ class PermissionsViewModel extends ChangeNotifier {
     try {
       final result = await _getPermissionsUseCase.execute(_selectedRole);
       
-      // Si el rol no tiene permisos configurados en DB, creamos una lista base
+      
       if (result.isEmpty) {
         _permissions = availableModules.map((modulo) {
           return RolePermission(
             rol: _selectedRole,
             modulo: modulo,
             canCreate: false,
-            canRead: true, // Por defecto lectura habilitada
+            canRead: true, 
             canUpdate: false,
             canDelete: false,
           );
@@ -80,7 +80,7 @@ class PermissionsViewModel extends ChangeNotifier {
 
     final current = _permissions[index];
     
-    // Creamos una nueva instancia para validar conflicto
+    
     final updated = RolePermission(
       rol: current.rol,
       modulo: current.modulo,
@@ -90,9 +90,9 @@ class PermissionsViewModel extends ChangeNotifier {
       canDelete: action == 'Eliminar' ? value : current.canDelete,
     );
 
-    // Validar Regla de Negocio del Dominio (RF14)
+    
     if (updated.hasSecurityConflict()) {
-      // No permitimos el cambio si hay conflicto
+      
       return;
     }
 

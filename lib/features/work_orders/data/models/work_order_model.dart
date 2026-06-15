@@ -14,7 +14,7 @@ class WorkOrderModel extends WorkOrder {
     required super.historial,
   });
 
-  /// Crea una instancia de [WorkOrderModel] a partir de la entidad [WorkOrder]
+  
   factory WorkOrderModel.fromEntity(WorkOrder entity) {
     return WorkOrderModel(
       id: entity.id,
@@ -29,7 +29,7 @@ class WorkOrderModel extends WorkOrder {
     );
   }
 
-  /// Crea una instancia de [WorkOrderModel] a partir de un mapa JSON de Firestore y el ID del documento
+  
   factory WorkOrderModel.fromJson(Map<String, dynamic> json, String docId) {
     DateTime parseDate(dynamic val) {
       if (val == null) return DateTime.now();
@@ -100,7 +100,7 @@ class WorkOrderModel extends WorkOrder {
     );
   }
 
-  /// Convierte la instancia de [WorkOrderModel] a un mapa JSON para guardar en Firestore
+  
   Map<String, dynamic> toJson() {
     return {
       'description': description,

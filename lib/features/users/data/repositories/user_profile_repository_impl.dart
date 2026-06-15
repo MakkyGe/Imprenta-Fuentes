@@ -9,8 +9,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     required this.datasource,
   });
 
-  /// Función para limpiar espacios y estandarizar a mayúsculas (por si termina en K),
-  /// manteniendo los puntos y guiones para que la UI y Firebase coincidan sin errores.
+  
   String _cleanRut(String rut) {
     return rut.trim().toUpperCase();
   }
@@ -46,7 +45,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       modificadoPorUserId: null,
     );
 
-    // Envía el usuario limpio directamente al DataSource de Firebase Cloud Firestore
+    
     await datasource.saveProfile(profile);
   }
 
@@ -128,15 +127,15 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> profileExists(String rut) async {
-    // Limpiamos los espacios en blanco de los extremos por seguridad y pasamos directo
+    
     return await datasource.profileExists(rut.trim());
   }
   @override
   Future<void> updateUserAvailability(String rut, bool isAvailable) async {
-    // Limpiamos el RUT por seguridad, usando la función que ya tienen
+    
     final cleanRut = _cleanRut(rut);
     
-    // Delegamos la acción a la capa inferior (el datasource)
+    
     await datasource.updateUserAvailability(cleanRut, isAvailable);
   }
 }

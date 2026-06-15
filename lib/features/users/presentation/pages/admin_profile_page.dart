@@ -86,7 +86,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
   void _onSave(AdminProfileViewModel vm) async {
     if (_formKey.currentState!.validate()) {
-      // Guardamos el estado actual antes de guardar
+      
       final bool isCreating = !vm.isEditingMode;
 
       final newProfile = UserProfile(
@@ -113,7 +113,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
         ),
       );
 
-      // Si se creó correctamente y estábamos creando (no editando), limpiamos el formulario
+      
       if (success && isCreating) {
         _rutController.clear();
         _clearFormExceptRut();
@@ -168,7 +168,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Escuchamos el ViewModel
+    
     final vm = Provider.of<AdminProfileViewModel>(context);
 
     return Scaffold(
