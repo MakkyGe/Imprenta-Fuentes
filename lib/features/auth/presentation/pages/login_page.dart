@@ -7,8 +7,6 @@ import 'home_page.dart';
 
 import 'package:imprenta_fuentes/core/utils/rut_validator.dart';
 
-
-
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -22,7 +20,11 @@ class _LoginPageState extends State<LoginPage> {
   final _rutController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  // 👇 FUNCIÓN AUXILIAR: Normaliza el RUT al formato estricto Cuerpo-DV (ej: "12345678-9")
+  static const Color azulCorporativo = Color(0xFF1A4D6C);
+  static const Color fondoGrisClaro = Color(0xFFF8F9FA);
+  static const Color textoOscuro = Color(0xFF212529);
+  static const Color textoSecundario = Color(0xFF6C757D);
+
   String _formatRutForLogin(String rawRut) {
     String clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
     if (clean.length < 2) return clean;
@@ -34,7 +36,6 @@ class _LoginPageState extends State<LoginPage> {
 
   void _onLogin(LoginViewModel vm) async {
     if (_formKey.currentState!.validate()) {
-      // 👇 SOLUCIÓN: Formateamos la entrada del usuario antes de enviarla a Firebase
       final inputRut = _formatRutForLogin(_rutController.text);
 
       final errorMessage = await vm.login(
@@ -44,7 +45,6 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      // ERROR LOGIN
       if (errorMessage != null) {
         final bool isInactive = errorMessage.contains('inactiva');
         
@@ -56,13 +56,9 @@ class _LoginPageState extends State<LoginPage> {
             duration: const Duration(seconds: 4),
           ),
         );
-      }
-
-      // LOGIN CORRECTO
-      else {
+      } else {
         final currentRole = vm.currentUser?.role;
 
-        // 👇 SOLUCIÓN: Validamos ambas variantes de string para el rol de Administrador
         if (currentRole == 'Administrador' || currentRole == 'Admin') {
           final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
           final role = loginViewModel.currentUser?.role ?? 'Operario';
@@ -73,10 +69,7 @@ class _LoginPageState extends State<LoginPage> {
               builder: (context) => HomePage(role: role),
             ),
           );
-        }
-
-        // USUARIO NORMAL
-        else {
+        } else {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -100,136 +93,115 @@ class _LoginPageState extends State<LoginPage> {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Inicio de Sesión',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A2E),
-              ),
-            ),
-            Text(
-              'Acceso al sistema',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-            ),
-          ],
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-              
-              // LOGO NUEVO
-              Center(
-                child: Image.asset(
-                  'assets/images/ImprentaFuentes2.png',
-                  height: 120,
-                  fit: BoxFit.contain,
+      backgroundColor: fondoGrisClaro,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 450),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: const Color(0xFFE9ECEF), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              
-              const SizedBox(height: 32),
-
-              Card(
-                color: Colors.white,
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.lock_outline_rounded, color: Color(0xFF0056B3)),
-                          SizedBox(width: 8),
-                          Text(
-                            'Credenciales',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: Color(0xFF1A1A2E),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        'assets/images/ImprentaFuentes.png',
+                        height: 95,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Inicio de Sesión',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: textoOscuro,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Imprenta Fuentes Cía. Ltda.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: textoSecundario,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    AuthTextField(
+                      controller: _rutController,
+                      label: 'RUT (con guión y dígito verificador)',
+                      validator: RutValidator.validate,
+                    ),
+                    const SizedBox(height: 20),
+                    AuthTextField(
+                      controller: _passwordController,
+                      label: 'Contraseña',
+                      isPassword: true,
+                      validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
+                    ),
+                    const SizedBox(height: 32),
+                    vm.isLoading
+                        ? const Center(child: CircularProgressIndicator(color: azulCorporativo))
+                        : ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: azulCorporativo,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              elevation: 0,
+                            ),
+                            onPressed: () => _onLogin(vm),
+                            child: const Text(
+                              'Ingresar al Sistema',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
-                        ],
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () => _showRecoveryDialog(context, vm),
+                      style: TextButton.styleFrom(
+                        foregroundColor: azulCorporativo,
+                        splashFactory: NoSplash.splashFactory,
                       ),
-                      const Divider(height: 32, color: Color(0xFFE5E7EB)),
-                      
-                      // RUT
-                      AuthTextField(
-                        controller: _rutController,
-                        label: 'RUT (con guión y dígito verificador)',
-                        validator: RutValidator.validate,
-                      ),
-                      const SizedBox(height: 20),
-
-                      // PASSWORD
-                      AuthTextField(
-                        controller: _passwordController,
-                        label: 'Contraseña',
-                        isPassword: true,
-                        validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
-                      ),
-                      const SizedBox(height: 32),
-
-                      // BOTÓN LOGIN
-                      vm.isLoading
-                          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0056B3)))
-                          : ElevatedButton.icon(
-                              onPressed: () => _onLogin(vm),
-                              icon: const Icon(Icons.login_rounded, size: 20, color: Colors.white),
-                              label: const Text(
-                                'Ingresar',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0056B3),
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                      
-                      const SizedBox(height: 16),
-
-                      // RECUPERAR PASSWORD
-                      TextButton(
-                        onPressed: () => _showRecoveryDialog(context, vm),
-                        style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF1A5276),
-                        ),
-                        child: const Text(
-                          '¿Olvidaste tu contraseña? Recuperar',
-                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      child: const Text(
+                        '¿Olvidaste tu contraseña? Recuperar',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -237,66 +209,62 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _showRecoveryDialog(BuildContext context, LoginViewModel vm) async {
-  final TextEditingController emailController = TextEditingController();
+    final TextEditingController recoveryRutController = TextEditingController();
 
-  return showDialog<void>(
-    context: context,
-    builder: (BuildContext dialogContext) {
-      return AlertDialog(
-        title: const Text('Recuperar contraseña'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Ingresa el correo electrónico asociado a tu cuenta.'),
-            const SizedBox(height: 10),
-            TextField(
-              controller: emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Correo electrónico',
-                border: OutlineInputBorder(),
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Recuperar contraseña'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Ingresa tu RUT para recibir el enlace de restauración en tu correo registrado.'),
+              const SizedBox(height: 10),
+              TextField(
+                controller: recoveryRutController,
+                keyboardType: TextInputType.text,
+                decoration: const InputDecoration(
+                  labelText: 'RUT (con guión y DV)',
+                  border: OutlineInputBorder(),
+                ),
               ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancelar'),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(); 
+              },
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: azulCorporativo, foregroundColor: Colors.white),
+              child: const Text('Enviar'),
+              onPressed: () async {
+                final rutInput = recoveryRutController.text.trim();
+                if (rutInput.isEmpty) return;
+
+                Navigator.of(dialogContext).pop(); 
+
+                final exito = await vm.recoverPassword(rutInput);
+
+                if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(exito 
+                          ? 'Enlace enviado exitosamente.' 
+                          : 'Error al enviar enlace. Revisa el RUT ingresado.'),
+                        backgroundColor: exito ? Colors.green : Colors.red,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                }
+              },
             ),
           ],
-        ),
-        actions: <Widget>[
-          TextButton(
-            child: const Text('Cancelar'),
-            onPressed: () {
-              Navigator.of(dialogContext).pop(); 
-            },
-          ),
-          ElevatedButton(
-            child: const Text('Enviar'),
-            onPressed: () async {
-              final email = emailController.text.trim();
-              if (email.isEmpty) return;
-
-              // Cerramos el cuadro de diálogo
-              Navigator.of(dialogContext).pop(); 
-
-              // Llamamos al ViewModel (usando el vm que pasamos como parámetro)
-              final exito = await vm.recoverPassword(email);
-
-              // Mostramos el SnackBar de resultado (Asegurando que el widget siga montado)
-              if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(exito 
-                        ? 'Enlace enviado exitosamente.' 
-                        : 'Error al enviar enlace. Revisa el correo.'),
-                      backgroundColor: exito ? Colors.green : Colors.red,
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-              }
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
-
-
+        );
+      },
+    );
+  }
 }

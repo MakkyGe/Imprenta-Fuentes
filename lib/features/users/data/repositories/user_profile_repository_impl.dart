@@ -9,8 +9,6 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     required this.datasource,
   });
 
-  /// Función para limpiar espacios y estandarizar a mayúsculas (por si termina en K),
-  /// manteniendo los puntos y guiones para que la UI y Firebase coincidan sin errores.
   String _cleanRut(String rut) {
     return rut.trim().toUpperCase();
   }
@@ -28,25 +26,22 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     final now = DateTime.now();
 
     final profile = UserProfile(
+      id: userProfile.id,
       rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
-      correo: userProfile.correo.trim(),
+      correo: userProfile.correo.trim().toLowerCase(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
       sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
-
       isActive: true,
       isDeleted: false,
-
       fechaCreacion: now,
       creadoPorUserId: creatorUserId,
-
       fechaUltimaModificacion: null,
       modificadoPorUserId: null,
     );
 
-    // Envía el usuario limpio directamente al DataSource de Firebase Cloud Firestore
     await datasource.saveProfile(profile);
   }
 
@@ -56,20 +51,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String modifierUserId,
   ) async {
     final updatedProfile = UserProfile(
+      id: userProfile.id,
       rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
-      correo: userProfile.correo.trim(),
+      correo: userProfile.correo.trim().toLowerCase(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
       sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
-
       isActive: userProfile.isActive,
       isDeleted: userProfile.isDeleted,
-
       fechaCreacion: userProfile.fechaCreacion,
       creadoPorUserId: userProfile.creadoPorUserId,
-
       fechaUltimaModificacion: DateTime.now(),
       modificadoPorUserId: modifierUserId,
     );
@@ -86,6 +79,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
     if (profile != null) {
       final deactivated = UserProfile(
+        id: profile.id,
         rut: profile.rut,
         nombre: profile.nombre,
         correo: profile.correo,
@@ -93,13 +87,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         rol: profile.rol,
         sueldoBase: profile.sueldoBase,
         password: profile.password,
-
         isActive: false,
         isDeleted: profile.isDeleted,
-
         fechaCreacion: profile.fechaCreacion,
         creadoPorUserId: profile.creadoPorUserId,
-
         fechaUltimaModificacion: DateTime.now(),
         modificadoPorUserId: modifierUserId,
       );
@@ -128,15 +119,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> profileExists(String rut) async {
-    // Limpiamos los espacios en blanco de los extremos por seguridad y pasamos directo
     return await datasource.profileExists(rut.trim());
   }
+
   @override
   Future<void> updateUserAvailability(String rut, bool isAvailable) async {
-    // Limpiamos el RUT por seguridad, usando la función que ya tienen
     final cleanRut = _cleanRut(rut);
-    
-    // Delegamos la acción a la capa inferior (el datasource)
     await datasource.updateUserAvailability(cleanRut, isAvailable);
   }
 }
