@@ -5,15 +5,17 @@ class AttendanceRemoteDataSource {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final String _collection = 'asistencias';
 
-  
   Future<void> saveRecord(AttendanceMarkModel mark) async {
     final data = mark.toJson();
-    
     data['timestamp'] = FieldValue.serverTimestamp();
-    await _db.collection(_collection).add(data);
+    
+    if (mark.id.isNotEmpty && !mark.id.contains(RegExp(r'^[0-9]+$'))) {
+      await _db.collection(_collection).doc(mark.id).set(data);
+    } else {
+      await _db.collection(_collection).add(data);
+    }
   }
 
-  
   Future<AttendanceMarkModel?> getLastRecord(String userId) async {
     final querySnapshot = await _db
         .collection(_collection)
@@ -27,11 +29,15 @@ class AttendanceRemoteDataSource {
     }
 
     final doc = querySnapshot.docs.first;
-    return AttendanceMarkModel.fromJson(doc.data(), doc.id);
+    final data = doc.data();
+    
+    if (data['timestamp'] == null) {
+      data['timestamp'] = Timestamp.fromDate(DateTime.now().toUtc());
+    }
+
+    return AttendanceMarkModel.fromJson(data, doc.id);
   }
 
-  
-  
   Future<void> saveBatchRecords(List<AttendanceMarkModel> marks) async {
     if (marks.isEmpty) return;
 
@@ -42,7 +48,7 @@ class AttendanceRemoteDataSource {
       final data = mark.toJson();
       
       data['isSynchronized'] = true;
-      data['timestamp'] = Timestamp.fromDate(mark.timestamp);
+      data['timestamp'] = FieldValue.serverTimestamp();
       batch.set(docRef, data);
     }
 
