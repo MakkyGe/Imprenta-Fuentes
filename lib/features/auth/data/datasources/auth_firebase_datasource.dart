@@ -21,8 +21,8 @@ class AuthFirebaseDatasource {
   Future<UserEntity> authenticate(String rut, String password) async {
     final rutEstandar = _normalizarRut(rut);
     final prefs = await SharedPreferences.getInstance();
-    final attemptsKey = 'login_attempts_$rutEstandar';
-    final lockoutKey = 'lockout_until_$rutEstandar';
+    final attemptsKey = 'login_attempts_${_rutToEmail(rut)}';
+    final lockoutKey = 'lockout_until_${_rutToEmail(rut)}';
 
     try {
       
@@ -42,7 +42,7 @@ class AuthFirebaseDatasource {
 
       
       final credential = await _auth.signInWithEmailAndPassword(
-        email: _rutToEmail(rutEstandar),
+        email: _rutToEmail(rut),
         password: password,
       );
 
@@ -56,11 +56,17 @@ class AuthFirebaseDatasource {
       String role = 'Operario'; 
       bool activeStatus = true; 
       String nombreUsuario = 'Usuario';
+      String rutEstandar = '';
 
-      final userDoc = await _firestore.collection('usuarios').doc(rutEstandar).get();
+      final usersQuery = await _firestore
+          .collection('usuarios')
+          .where('correo', isEqualTo: _rutToEmail(rut))
+          .limit(1)
+          .get();
       
-      if (userDoc.exists && userDoc.data() != null) {
-        final data = userDoc.data()!;
+      if (usersQuery.docs.isNotEmpty) {
+        final userDoc = usersQuery.docs.first;
+        final data = userDoc.data();
         
         
         role = data['rol'] ?? data['cargo'] ?? 'Operario';
@@ -108,11 +114,10 @@ class AuthFirebaseDatasource {
     }
   }
 
-  Future<void> register(String rut, String password, String role) async {
+  Future<void> register(String email, String password, String role) async {
     try {
-      final rutEstandar = _normalizarRut(rut);
       final credential = await _auth.createUserWithEmailAndPassword(
-        email: _rutToEmail(rutEstandar),
+        email: email,
         password: password,
       );
       await credential.user!.updateDisplayName(role);
@@ -127,17 +132,17 @@ class AuthFirebaseDatasource {
 
   Future<void> sendPasswordResetEmail(String email) async {
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      await _auth.sendPasswordResetEmail(email: email);
     } catch (e) {
       throw Exception('Error al enviar correo de recuperación: $e');
     }
   }
 
   String _mapFirebaseError(String code) => switch (code) {
-        'user-not-found' => 'RUT no registrado en el sistema.',
+        'user-not-found' => 'Usuario no registrado en el sistema.',
         'wrong-password' => 'Contraseña incorrecta.',
         'invalid-credential' => 'Credenciales incorrectas.',
-        'invalid-email' => 'El formato del RUT transformado no es válido.',
+        'invalid-email' => 'El formato del correo electrónico no es válido.',
         'too-many-requests' => 'Demasiados intentos. Intenta más tarde.',
         'user-disabled' => 'Usuario deshabilitado.',
         _ => 'Error de autenticación. Intenta de nuevo.',
@@ -148,13 +153,20 @@ class AuthFirebaseDatasource {
     if (user == null || user.email == null) return null;
 
     final email = user.email!;
-    final rutEstandar = email.replaceAll('@imprentafuentes.cl', '');
 
     try {
-      final userDoc = await _firestore.collection('usuarios').doc(rutEstandar).get();
-      if (!userDoc.exists || userDoc.data() == null) return null;
+      final usersQuery = await _firestore
+          .collection('usuarios')
+          .where('correo', isEqualTo: email)
+          .limit(1)
+          .get();
 
-      final data = userDoc.data()!;
+      if (usersQuery.docs.isEmpty) return null;
+
+      final userDoc = usersQuery.docs.first;
+      final data = userDoc.data();
+      
+      final rutEstandar = userDoc.id;
       final role = data['rol'] ?? data['cargo'] ?? 'Operario';
       final nombreUsuario = data['nombre'] ?? 'Usuario';
       

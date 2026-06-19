@@ -27,20 +27,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     final now = DateTime.now();
 
     final profile = UserProfile(
+      id: userProfile.id,
       rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
-      correo: userProfile.correo.trim(),
+      correo: userProfile.correo.trim().toLowerCase(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
       sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
-
       isActive: true,
       isDeleted: false,
-
       fechaCreacion: now,
       creadoPorUserId: creatorUserId,
-
       fechaUltimaModificacion: null,
       modificadoPorUserId: null,
     );
@@ -55,20 +53,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String modifierUserId,
   ) async {
     final updatedProfile = UserProfile(
+      id: userProfile.id,
       rut: _cleanRut(userProfile.rut),
       nombre: userProfile.nombre.trim(),
-      correo: userProfile.correo.trim(),
+      correo: userProfile.correo.trim().toLowerCase(),
       cargo: userProfile.cargo,
       rol: userProfile.rol,
       sueldoBase: userProfile.sueldoBase,
       password: userProfile.password,
-
       isActive: userProfile.isActive,
       isDeleted: userProfile.isDeleted,
-
       fechaCreacion: userProfile.fechaCreacion,
       creadoPorUserId: userProfile.creadoPorUserId,
-
       fechaUltimaModificacion: DateTime.now(),
       modificadoPorUserId: modifierUserId,
     );
@@ -85,6 +81,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
     if (profile != null) {
       final deactivated = UserProfile(
+        id: profile.id,
         rut: profile.rut,
         nombre: profile.nombre,
         correo: profile.correo,
@@ -92,13 +89,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         rol: profile.rol,
         sueldoBase: profile.sueldoBase,
         password: profile.password,
-
         isActive: false,
         isDeleted: profile.isDeleted,
-
         fechaCreacion: profile.fechaCreacion,
         creadoPorUserId: profile.creadoPorUserId,
-
         fechaUltimaModificacion: DateTime.now(),
         modificadoPorUserId: modifierUserId,
       );
@@ -130,6 +124,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     
     return await datasource.profileExists(rut.trim());
   }
+
   @override
   Future<void> updateUserAvailability(String rut, bool isAvailable) async {
     

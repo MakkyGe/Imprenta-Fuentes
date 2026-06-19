@@ -60,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
             duration: const Duration(seconds: 4),
           ),
         );
-      }
+       }
 
       
       else {
@@ -232,7 +232,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _showRecoveryDialog(BuildContext context, LoginViewModel vm) async {
-    final TextEditingController emailController = TextEditingController();
+    final TextEditingController recoveryRutController = TextEditingController();
 
     return showDialog<void>(
       context: context,
@@ -265,19 +265,21 @@ class _LoginPageState extends State<LoginPage> {
               style: ElevatedButton.styleFrom(backgroundColor: azulCorporativo, foregroundColor: Colors.white),
               child: const Text('Enviar'),
               onPressed: () async {
-                final email = emailController.text.trim();
-                if (email.isEmpty) return;
+                final rutInput = recoveryRutController.text.trim();
+                if (rutInput.isEmpty) return;
 
                 Navigator.of(dialogContext).pop(); 
 
-                final exito = await vm.recoverPassword(email);
+                final exito = await vm.recoverPassword(rutInput);
+                
+                
 
                 if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(exito 
                           ? 'Enlace enviado exitosamente.' 
-                          : 'Error al enviar enlace. Revisa el correo.'),
+                          : 'Error al enviar enlace. Revisa el RUT ingresado.'),
                         backgroundColor: exito ? Colors.green : Colors.red,
                         behavior: SnackBarBehavior.floating,
                       ),

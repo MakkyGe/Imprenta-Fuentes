@@ -13,7 +13,6 @@ class UserFirestoreDatasource {
     return snapshot.docs.map((doc) => _fromDoc(doc)).toList();
   }
 
-  
   Future<UserProfile?> getProfileByRut(String rut) async {
     final doc = await _db.collection(_collection).doc(rut).get();
     if (!doc.exists) return null;
@@ -57,7 +56,6 @@ class UserFirestoreDatasource {
   UserProfile _fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     
-    
     DateTime fechaValida = DateTime.now();
     if (data['fechaCreacion'] != null) {
       if (data['fechaCreacion'] is Timestamp) {
@@ -68,6 +66,7 @@ class UserFirestoreDatasource {
     }
 
     return UserProfile(
+      id: data['id'],
       rut: data['rut'] ?? doc.id, 
       nombre: data['nombre'] ?? 'Sin Nombre',
       correo: data['correo'] ?? '',
@@ -83,6 +82,7 @@ class UserFirestoreDatasource {
   }
 
   Map<String, dynamic> _toMap(UserProfile profile) => {
+        'id': profile.id,
         'rut': profile.rut,
         'nombre': profile.nombre,
         'correo': profile.correo,
