@@ -30,6 +30,7 @@ abstract class UserProfileRepository {
 
   
   Future<UserProfile?> getProfileByRut(String rut);
+  Future<UserProfile?> getProfileByEmail(String email);
   Future<int> getActiveAdminsCount();
   
   

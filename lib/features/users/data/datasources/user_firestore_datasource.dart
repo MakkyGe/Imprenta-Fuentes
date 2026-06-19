@@ -21,6 +21,19 @@ class UserFirestoreDatasource {
     return _fromDoc(doc);
   }
 
+  Future<UserProfile?> getProfileByEmail(String email) async {
+    final query = await _db
+        .collection(_collection)
+        .where('correo', isEqualTo: email.trim().toLowerCase())
+        .limit(1)
+        .get();
+    if (query.docs.isEmpty) return null;
+    final doc = query.docs.first;
+    final data = doc.data();
+    if (data['isDeleted'] == true) return null;
+    return _fromDoc(doc);
+  }
+
   Future<bool> profileExists(String rut) async {
     final doc = await _db.collection(_collection).doc(rut).get();
     return doc.exists;

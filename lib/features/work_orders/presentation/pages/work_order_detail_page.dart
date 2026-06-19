@@ -251,11 +251,14 @@ class _WorkOrderDetailPageState extends State<WorkOrderDetailPage> {
               children: [
                 const Icon(Icons.tag_rounded, size: 16, color: Color(0xFF9CA3AF)),
                 const SizedBox(width: 6),
-                Text(
-                  'ID Orden: ${order.id}',
-                  style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                Expanded(
+                  child: Text(
+                    'ID Orden: ${order.id}',
+                    style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
                 const Icon(Icons.history_toggle_off_rounded, size: 16, color: Color(0xFF9CA3AF)),
                 const SizedBox(width: 6),
                 Text(

@@ -11,7 +11,11 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   
   String _cleanRut(String rut) {
-    return rut.trim().toUpperCase();
+    final clean = rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    if (clean.length < 2) return clean;
+    final body = clean.substring(0, clean.length - 1);
+    final dv = clean.substring(clean.length - 1);
+    return '$body-$dv';
   }
 
   @override
@@ -115,14 +119,18 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   }
 
   @override
+  Future<UserProfile?> getProfileByEmail(String email) async {
+    return await datasource.getProfileByEmail(email.trim().toLowerCase());
+  }
+
+  @override
   Future<List<UserProfile>> getUsersProfile() async {
     return await datasource.getAllProfiles();
   }
 
   @override
   Future<bool> profileExists(String rut) async {
-    
-    return await datasource.profileExists(rut.trim());
+    return await datasource.profileExists(_cleanRut(rut));
   }
 
   @override
