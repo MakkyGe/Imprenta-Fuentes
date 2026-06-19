@@ -38,20 +38,20 @@ class AttendanceViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Inicializa el monitoreo del estado de conexión de red
+  
   Future<void> _initNetworkMonitoring() async {
-    // Verificación del estado inicial de conexión
+    
     _isOffline = !(await networkInfo.isConnected);
     notifyListeners();
 
-    // Escuchar cambios subsiguientes
+    
     _connectivitySubscription = networkInfo.onConnectivityChanged.listen((isConnected) {
       _isOffline = !isConnected;
       notifyListeners();
     });
   }
 
-  /// Carga el último registro de asistencia de la base de datos (local o remota)
+  
   Future<void> loadLastMark(String userId) async {
     try {
       _lastMark = await repository.getLastRecord(userId);
@@ -61,7 +61,7 @@ class AttendanceViewModel extends ChangeNotifier {
     }
   }
 
-  /// Ejecuta el caso de uso para marcar Entrada o Salida
+  
   Future<bool> registerPunch(String userId, MarkType type) async {
     _isLoading = true;
     _errorMessage = null;
@@ -74,7 +74,7 @@ class AttendanceViewModel extends ChangeNotifier {
           ? "Marca de Entrada registrada correctamente."
           : "Marca de Salida registrada correctamente.";
       
-      // Volvemos a consultar la última marca para refrescar la pantalla
+      
       await loadLastMark(userId);
       _isLoading = false;
       notifyListeners();

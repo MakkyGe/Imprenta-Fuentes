@@ -9,10 +9,14 @@ class UserProfile {
   final bool isAvailable;
   final bool isActive;
   final bool isDeleted;
+
+  
   final DateTime fechaCreacion;
   final String creadoPorUserId; 
   final DateTime? fechaUltimaModificacion;
   final String? modificadoPorUserId; 
+
+  
   final String password; 
 
   UserProfile({
@@ -22,7 +26,7 @@ class UserProfile {
     required this.correo,
     required this.cargo,
     required this.rol,
-    this.sueldoBase = 0.0, 
+    required this.sueldoBase,
     this.isActive = true,   
     this.isDeleted = false, 
     required this.fechaCreacion,

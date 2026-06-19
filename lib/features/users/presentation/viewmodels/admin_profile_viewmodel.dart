@@ -57,9 +57,7 @@ class AdminProfileViewModel extends ChangeNotifier {
         await authDatasource.register(profile.rut, password, profile.rol);
       }
       
-      // ACTUALIZACIÓN DE ESTADO: 
-      // Asignamos el perfil guardado y cambiamos a modo edición 
-      // para que la UI sepa que ahora estamos editando el perfil que acabamos de crear.
+      
       _currentProfile = profile;
       _isEditingMode = true;
       
@@ -69,7 +67,7 @@ class AdminProfileViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isLoading = false;
-      notifyListeners(); // Esto le dice a la UI: "Refresca todo ahora"
+      notifyListeners(); 
     }
   }
 
@@ -78,7 +76,7 @@ class AdminProfileViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await repository.deleteUserProfile(rut, 'admin_id');
-      resetForm(); // Esto limpia los campos y pone _isEditingMode = false
+      resetForm(); 
       return true;
     } catch (e) {
       debugPrint("Error al eliminar: $e");

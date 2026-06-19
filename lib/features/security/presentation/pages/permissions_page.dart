@@ -17,11 +17,9 @@ class _PermissionsPageState extends State<PermissionsPage> {
   @override
   void initState() {
     super.initState();
-    // 🔥 CONFIGURACIÓN ADICIONAL DE INTEGRACIÓN:
-    // Gatilla la consulta remota a Firestore inmediatamente después de montar la pantalla.
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Nota: Asegúrate de que el método de carga en tu permissions_viewmodel.dart 
-      // coincida exactamente con este nombre (loadPermissions).
+      
       context.read<PermissionsViewModel>().loadPermissions();
     });
   }

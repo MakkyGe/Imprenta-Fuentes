@@ -4,7 +4,7 @@ import 'package:imprenta_fuentes/features/users/domain/repositories/user_profile
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
-// --- AÑADIDO: Caso de uso para crear perfiles ---
+
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 
 class UsersViewModel extends ChangeNotifier {
@@ -12,14 +12,14 @@ class UsersViewModel extends ChangeNotifier {
   final EditUserProfileUseCase editUseCase;
   final DeactivateUserProfileUseCase deactivateUseCase;
   final DeleteUserProfileUseCase deleteUseCase;
-  final CreateUserProfileUseCase createUseCase; // AÑADIDO
+  final CreateUserProfileUseCase createUseCase; 
 
   UsersViewModel({
     required this.repository,
     required this.editUseCase,
     required this.deactivateUseCase,
     required this.deleteUseCase,
-    required this.createUseCase, // AÑADIDO
+    required this.createUseCase,
   });
 
   List<UserProfile> _users = [];
@@ -28,7 +28,7 @@ class UsersViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // Cargar usuarios activos del sistema (no eliminados lógicamente)
+  
   Future<void> loadUsers() async {
     _isLoading = true;
     notifyListeners();
@@ -46,13 +46,13 @@ class UsersViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // AÑADIDO: Método para interactuar con el formulario de creación
+  
   Future<String?> createUser(UserProfile user, String password, String adminRut) async {
     _isLoading = true;
     notifyListeners();
     try {
       await createUseCase.execute(user, password, adminRut);
-      await loadUsers(); // Refresca automáticamente la lista tras guardar
+      await loadUsers(); 
       _isLoading = false;
       notifyListeners();
       return null;

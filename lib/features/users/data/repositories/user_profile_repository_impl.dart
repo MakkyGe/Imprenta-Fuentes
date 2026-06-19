@@ -9,6 +9,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     required this.datasource,
   });
 
+  
   String _cleanRut(String rut) {
     return rut.trim().toUpperCase();
   }
@@ -42,6 +43,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       modificadoPorUserId: null,
     );
 
+    
     await datasource.saveProfile(profile);
   }
 
@@ -119,12 +121,16 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> profileExists(String rut) async {
+    
     return await datasource.profileExists(rut.trim());
   }
 
   @override
   Future<void> updateUserAvailability(String rut, bool isAvailable) async {
+    
     final cleanRut = _cleanRut(rut);
+    
+    
     await datasource.updateUserAvailability(cleanRut, isAvailable);
   }
 }

@@ -32,7 +32,7 @@ class _UserFormPageState extends State<UserFormPage> {
   String? _selectedRol;
   bool _obscurePassword = true;
 
-  // Lista de cargos homologada con tu base de datos Firebase (4 cargos aprobados)
+  
   final List<String> _cargos = [
     'Administrador',
     'Jefe',
@@ -40,7 +40,7 @@ class _UserFormPageState extends State<UserFormPage> {
     'Operario',
   ];
 
-  // Lista de roles homologada para evitar errores de mapeo (pantalla roja)
+  
   final List<String> _roles = [
     'Administrador',
     'Jefe',
@@ -61,8 +61,8 @@ class _UserFormPageState extends State<UserFormPage> {
       _sueldoController.text = widget.user!.sueldoBase.toStringAsFixed(0);
       _passwordController.text = widget.user!.password;
 
-      // Validamos dinámicamente si el valor de la DB existe en nuestras listas, 
-      // si no, lo agregamos temporalmente para evitar que el Dropdown explote.
+      
+      
       if (_cargos.contains(widget.user!.cargo)) {
         _selectedCargo = widget.user!.cargo;
       } else if (widget.user!.cargo.isNotEmpty) {
@@ -195,7 +195,7 @@ class _UserFormPageState extends State<UserFormPage> {
     final usersVm = Provider.of<UsersViewModel>(context);
     final colors = Theme.of(context).colorScheme;
 
-    // Reactivo para la cabecera
+    
     final initial = _nombreController.text.trim().isNotEmpty
         ? _nombreController.text.trim()[0].toUpperCase()
         : '?';
@@ -252,7 +252,7 @@ class _UserFormPageState extends State<UserFormPage> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    // CARD 1: Ficha de Vista Previa (Cabecera dinámica)
+                    
                     Card(
                       color: Colors.white,
                       elevation: 0,
@@ -316,7 +316,7 @@ class _UserFormPageState extends State<UserFormPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // CARD 2: Datos Personales
+                    
                     Card(
                       color: Colors.white,
                       elevation: 0,
@@ -347,7 +347,7 @@ class _UserFormPageState extends State<UserFormPage> {
                             
                             TextFormField(
                               controller: _rutController,
-                              enabled: widget.user == null, // Bloqueado si estamos editando
+                              enabled: widget.user == null, 
                               decoration: _inputStyle(
                                 labelText: 'RUT *',
                                 prefixIcon: Icons.badge_outlined,
@@ -423,7 +423,7 @@ class _UserFormPageState extends State<UserFormPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // CARD 3: Contrato y Seguridad
+                    
                     Card(
                       color: Colors.white,
                       elevation: 0,

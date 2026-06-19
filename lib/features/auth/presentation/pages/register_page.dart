@@ -17,24 +17,24 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   
-  // Controladores de texto para capturar los datos reales del formulario
+  
   final _nombreController = TextEditingController();
   final _rutController = TextEditingController();
   final _correoController = TextEditingController();
   final _passwordController = TextEditingController();
   final _repeatPasswordController = TextEditingController();
 
-  // Variables para guardar las opciones seleccionadas en los Dropdowns
+  
   String? _cargoSeleccionado;
   String? _rolSeleccionado;
 
-  // Opciones válidas del sistema para cargos y roles (Cumple regla de negocio del DataSource)
+  
   final List<String> _opcionesCargos = ['Administrador', 'Jefe', 'Operario'];
   final List<String> _opcionesRoles = ['Administrador', 'Jefe', 'Operario'];
 
   @override
   void dispose() {
-    // Es una buena práctica limpiar los controladores al destruir la pantalla
+    
     _nombreController.dispose();
     _rutController.dispose();
     _correoController.dispose();
@@ -51,8 +51,7 @@ class _RegisterPageState extends State<RegisterPage> {
       }
       
 
-      // Estampa de Auditoría: Simulamos el RUT del administrador que está registrando.
-      // En producción, este valor vendría de la sesión del administrador logueado.
+      
       const adminRutEnSesion = "12.345.678-9"; 
 
       final errorMessage = await vm.registerUser(
@@ -72,7 +71,7 @@ class _RegisterPageState extends State<RegisterPage> {
         _showSnackBar(errorMessage, isError: true);
       } else {
         _showSnackBar('¡Usuario registrado exitosamente con logs de auditoría!', isError: false);
-        Navigator.pop(context); // Volver a la pantalla de Login tras registrar exitosamente
+        Navigator.pop(context); 
       }
     }
   }
@@ -89,7 +88,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Escuchamos los cambios en el RegisterViewModel
+    
     final vm = Provider.of<RegisterViewModel>(context);
 
     return Scaffold(
@@ -140,7 +139,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
 
               DropdownButtonFormField<String>(
-                initialValue: _cargoSeleccionado, // Solución al warning: Reemplazado 'value' por 'initialValue'
+                initialValue: _cargoSeleccionado, 
                 hint: const Text('Selecciona el Cargo'),
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
@@ -155,7 +154,7 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: 15),
 
               DropdownButtonFormField<String>(
-                initialValue: _rolSeleccionado, // Solución al warning: Reemplazado 'value' por 'initialValue'
+                initialValue: _rolSeleccionado, 
                 hint: const Text('Selecciona el Rol de Seguridad'),
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
@@ -169,7 +168,7 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 30),
 
-              // Mostrar indicador de carga o el botón de registro según corresponda
+              
               vm.isLoading
                   ? const CircularProgressIndicator()
                   : ElevatedButton(

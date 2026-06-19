@@ -3,7 +3,7 @@ class UserEntity {
   final String rut;
   final String password;
   final String role;
-  final String nombre; // "Administrador", "Jefe", "Operario"
+  final String nombre; 
   final bool isActive;
 
   UserEntity({

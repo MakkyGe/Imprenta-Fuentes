@@ -17,7 +17,7 @@ class UserDto {
     required this.isActive,
   });
 
-  // --- Traducir de JSON (Map) a DTO ---
+  
   factory UserDto.fromJson(Map<String, dynamic> json) {
     return UserDto(
       id: json['id'] as String,
@@ -29,7 +29,7 @@ class UserDto {
     );
   }
 
-  // --- Traducir de DTO a JSON (Map) ---
+  
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -40,7 +40,7 @@ class UserDto {
     };
   }
 
-  // --- Traducir de DTO a Entidad de Dominio ---
+  
   UserEntity toDomain() {
     return UserEntity(
       id: id,
@@ -52,7 +52,7 @@ class UserDto {
     );
   }
 
-  // --- Traducir de Entidad de Dominio a DTO ---
+  
   factory UserDto.fromDomain(UserEntity domain) {
     return UserDto(
       id: domain.id,

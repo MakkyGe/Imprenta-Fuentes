@@ -3,33 +3,41 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-void listenToPermissionChanges(BuildContext context) {
-  final user = FirebaseAuth.instance.currentUser;
-  if (user == null) return;
+import 'dart:async';
 
-  // Escuchamos en tiempo real el documento de perfil/permisos del usuario actual
-  FirebaseFirestore.instance
+StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? listenToPermissionChanges(BuildContext context) {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return null;
+
+  
+  return FirebaseFirestore.instance
       .collection('users_profiles')
       .doc(user.uid)
       .snapshots()
-      .listen((snapshot) {
-    if (snapshot.exists) {
-      final data = snapshot.data();
-      bool hasAccess = data?['has_production_access'] ?? true; 
-      
-      // REGLA CRÍTICA: Si se le quitó un permiso vital, forzamos la salida
-      if (!hasAccess) {
-        _forceLogout(context);
+      .listen(
+    (snapshot) {
+      if (snapshot.exists) {
+        final data = snapshot.data();
+        bool hasAccess = data?['has_production_access'] ?? true; 
+        
+        
+        if (!hasAccess) {
+          _forceLogout(context);
+        }
       }
-    }
-  });
+    },
+    onError: (error) {
+      
+      debugPrint('Stream de permisos finalizado o con error: $error');
+    },
+  );
 }
 
 void _forceLogout(BuildContext context) async {
   await FirebaseAuth.instance.signOut();
   
   if (context.mounted) {
-    // Limpiamos el historial de navegación para que no pueda volver atrás
+    
     Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
     
     ScaffoldMessenger.of(context).showSnackBar(

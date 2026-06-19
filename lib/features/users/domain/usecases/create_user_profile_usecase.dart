@@ -8,7 +8,10 @@ class CreateUserProfileUseCase {
 
   CreateUserProfileUseCase(this.repository);
 
+  
+  
   Future<void> execute(UserProfile userProfile, String password, String adminRut) async {
+    
     if (userProfile.nombre.trim().isEmpty) {
       throw Exception('El nombre del usuario no puede estar vacío.');
     }
@@ -16,11 +19,13 @@ class CreateUserProfileUseCase {
       throw Exception('El RUT del usuario es obligatorio.');
     }
 
+    
     final exists = await repository.profileExists(userProfile.rut);
     if (exists) {
       throw Exception('Este RUT ya está registrado');
     }
 
+    
     FirebaseApp tempApp = await Firebase.initializeApp(
       name: 'TemporaryRegisterApp',
       options: Firebase.app().options,
@@ -45,6 +50,7 @@ class CreateUserProfileUseCase {
           correo: userProfile.correo,
           cargo: userProfile.cargo,
           rol: userProfile.rol,
+          sueldoBase: userProfile.sueldoBase,
           isActive: userProfile.isActive,
           isDeleted: userProfile.isDeleted,
           fechaCreacion: userProfile.fechaCreacion,
@@ -57,6 +63,7 @@ class CreateUserProfileUseCase {
     } catch (e) {
       throw Exception('Error al crear usuario: $e');
     } finally {
+      
       await tempApp.delete();
     }
   }

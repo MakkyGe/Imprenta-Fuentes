@@ -7,12 +7,25 @@ class AuthFirebaseDatasource {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance; 
 
-  Future<UserEntity> authenticate(String email, String password) async {
+  
+  String _normalizarRut(String rut) {
+    String limpio = rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    if (limpio.length < 2) return limpio;
+    String cuerpo = limpio.substring(0, limpio.length - 1);
+    String dv = limpio.substring(limpio.length - 1);
+    return '$cuerpo-$dv'; 
+  }
+
+  String _rutToEmail(String rut) => '${_normalizarRut(rut)}@imprentafuentes.cl';
+
+  Future<UserEntity> authenticate(String rut, String password) async {
+    final rutEstandar = _normalizarRut(rut);
     final prefs = await SharedPreferences.getInstance();
-    final attemptsKey = 'login_attempts_$email';
-    final lockoutKey = 'lockout_until_$email';
+    final attemptsKey = 'login_attempts_${_rutToEmail(rut)}';
+    final lockoutKey = 'lockout_until_${_rutToEmail(rut)}';
 
     try {
+      
       final lockoutString = prefs.getString(lockoutKey);
       
       if (lockoutString != null) {
@@ -21,29 +34,33 @@ class AuthFirebaseDatasource {
           final diff = bloqueadoHasta.difference(DateTime.now()).inMinutes;
           throw Exception('Demasiados intentos fallidos. Sistema bloqueado por ${diff > 0 ? diff : 1} minutos.');
         } else {
+          
           await prefs.remove(attemptsKey);
           await prefs.remove(lockoutKey);
         }
       }
 
+      
       final credential = await _auth.signInWithEmailAndPassword(
-        email: email,
+        email: _rutToEmail(rut),
         password: password,
       );
 
       final user = credential.user!;
 
+      
       await prefs.remove(attemptsKey);
       await prefs.remove(lockoutKey);
 
+      
       String role = 'Operario'; 
-      bool activeStatus = true;
+      bool activeStatus = true; 
       String nombreUsuario = 'Usuario';
       String rutEstandar = '';
 
       final usersQuery = await _firestore
           .collection('usuarios')
-          .where('correo', isEqualTo: email)
+          .where('correo', isEqualTo: _rutToEmail(rut))
           .limit(1)
           .get();
       
@@ -51,9 +68,10 @@ class AuthFirebaseDatasource {
         final userDoc = usersQuery.docs.first;
         final data = userDoc.data();
         
-        rutEstandar = userDoc.id;
+        
         role = data['rol'] ?? data['cargo'] ?? 'Operario';
         nombreUsuario = data['nombre'] ?? 'Usuario';
+        
         
         if (data['isActive'] != null) {
           activeStatus = data['isActive'] is bool ? data['isActive'] : data['isActive'].toString().toLowerCase() == 'true';
@@ -62,6 +80,7 @@ class AuthFirebaseDatasource {
         }
       }
 
+      
       return UserEntity(
         id: user.uid,
         rut: rutEstandar,
@@ -87,6 +106,7 @@ class AuthFirebaseDatasource {
       }
       throw Exception(_mapFirebaseError(e.code));
     } catch (e) {
+      
       if (e.toString().contains('Demasiados intentos fallidos')) {
         rethrow;
       }

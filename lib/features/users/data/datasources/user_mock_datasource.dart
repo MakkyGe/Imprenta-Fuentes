@@ -1,7 +1,7 @@
 import '../../domain/entities/user_profile.dart';
 
 class UserMockDatasource {
-  // Lista simulada de perfiles en memoria
+  
   final List<UserProfile> _mockProfiles = [
     UserProfile(
       rut: '12345678-9',

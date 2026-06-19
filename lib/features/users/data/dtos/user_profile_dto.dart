@@ -10,13 +10,13 @@ class UserProfileDto {
   final bool isActive;
   final bool isDeleted;
   
-  // Las fechas viajan serializadas en formato String ISO 8601
+  
   final String fechaCreacion;
   final String creadoPorUserId;
   final String? fechaUltimaModificacion;
   final String? modificadoPorUserId;
 
-  // Contraseña persistida
+  
   final String password; 
 
   UserProfileDto({
@@ -32,7 +32,7 @@ class UserProfileDto {
     required this.creadoPorUserId,
     this.fechaUltimaModificacion,
     this.modificadoPorUserId,
-    required this.password, // <-- NUEVO
+    required this.password, 
   });
 
   factory UserProfileDto.fromJson(Map<String, dynamic> json) {
@@ -49,7 +49,7 @@ class UserProfileDto {
       creadoPorUserId: json['creadoPorUserId'] as String,
       fechaUltimaModificacion: json['fechaUltimaModificacion'] as String?,
       modificadoPorUserId: json['modificadoPorUserId'] as String?,
-      password: json['password'] as String? ?? 'password123', // <-- NUEVO
+      password: json['password'] as String? ?? 'password123', 
     );
   }
 

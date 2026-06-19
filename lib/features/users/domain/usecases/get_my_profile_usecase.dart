@@ -15,20 +15,20 @@ class GetMyProfileUseCase {
       throw Exception('No hay ninguna sesión activa en Firebase Auth.');
     }
 
-    // 1. Extraemos el UID de la sesión activa de Firebase Auth
+    
     final uid = user.uid;
     if (uid.isEmpty) {
       throw Exception('El UID de la sesión activa es inválido.');
     }
 
-    // 2. Derivamos el RUT desde el correo sintético (ej: 12345678-9@imprentafuentes.cl)
+    
     final email = user.email;
     if (email == null || !email.contains('@')) {
       throw Exception('El usuario con UID $uid no tiene un formato de correo válido.');
     }
     final rawRut = email.split('@').first;
 
-    // 3. Normalizamos el RUT para que coincida con el formato almacenado en Firestore (con guión)
+    
     final clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
     if (clean.length < 2) {
       return await repository.getProfileByRut(clean);
@@ -37,7 +37,7 @@ class GetMyProfileUseCase {
     final dv = clean.substring(clean.length - 1);
     final rut = '$body-$dv';
 
-    // 4. Consultamos el documento en Firestore usando el RUT como ID del documento
+    
     return await repository.getProfileByRut(rut);
   }
 }

@@ -20,11 +20,13 @@ class _LoginPageState extends State<LoginPage> {
   final _rutController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  static const Color azulCorporativo = Color(0xFF1A4D6C);
-  static const Color fondoGrisClaro = Color(0xFFF8F9FA);
-  static const Color textoOscuro = Color(0xFF212529);
-  static const Color textoSecundario = Color(0xFF6C757D);
+  
+  static const Color azulCorporativo = Color(0xFF1A4D6C); 
+  static const Color fondoGrisClaro = Color(0xFFF8F9FA);  
+  static const Color textoOscuro = Color(0xFF212529);       
+  static const Color textoSecundario = Color(0xFF6C757D);  
 
+  
   String _formatRutForLogin(String rawRut) {
     String clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
     if (clean.length < 2) return clean;
@@ -36,6 +38,7 @@ class _LoginPageState extends State<LoginPage> {
 
   void _onLogin(LoginViewModel vm) async {
     if (_formKey.currentState!.validate()) {
+      
       final inputRut = _formatRutForLogin(_rutController.text);
 
       final errorMessage = await vm.login(
@@ -45,6 +48,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
+      
       if (errorMessage != null) {
         final bool isInactive = errorMessage.contains('inactiva');
         
@@ -56,9 +60,13 @@ class _LoginPageState extends State<LoginPage> {
             duration: const Duration(seconds: 4),
           ),
         );
-      } else {
+       }
+
+      
+      else {
         final currentRole = vm.currentUser?.role;
 
+        
         if (currentRole == 'Administrador' || currentRole == 'Admin') {
           final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
           final role = loginViewModel.currentUser?.role ?? 'Operario';
@@ -69,7 +77,10 @@ class _LoginPageState extends State<LoginPage> {
               builder: (context) => HomePage(role: role),
             ),
           );
-        } else {
+        }
+
+        
+        else {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -93,15 +104,16 @@ class _LoginPageState extends State<LoginPage> {
     final vm = Provider.of<LoginViewModel>(context);
 
     return Scaffold(
-      backgroundColor: fondoGrisClaro,
+      backgroundColor: fondoGrisClaro, 
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Container(
+            
             constraints: const BoxConstraints(maxWidth: 450),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16.0),
+              borderRadius: BorderRadius.circular(16.0), 
               border: Border.all(color: const Color(0xFFE9ECEF), width: 1.5),
               boxShadow: [
                 BoxShadow(
@@ -119,6 +131,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    
                     Center(
                       child: Image.asset(
                         'assets/images/ImprentaFuentes.png',
@@ -127,6 +140,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 24),
+
+                    
                     const Text(
                       'Inicio de Sesión',
                       textAlign: TextAlign.center,
@@ -148,12 +163,16 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 32),
+
+                    
                     AuthTextField(
                       controller: _rutController,
                       label: 'RUT (con guión y dígito verificador)',
                       validator: RutValidator.validate,
                     ),
                     const SizedBox(height: 20),
+
+                   
                     AuthTextField(
                       controller: _passwordController,
                       label: 'Contraseña',
@@ -161,6 +180,8 @@ class _LoginPageState extends State<LoginPage> {
                       validator: (val) => val == null || val.isEmpty ? 'Ingresa tu contraseña' : null,
                     ),
                     const SizedBox(height: 32),
+
+                    
                     vm.isLoading
                         ? const Center(child: CircularProgressIndicator(color: azulCorporativo))
                         : ElevatedButton(
@@ -178,12 +199,14 @@ class _LoginPageState extends State<LoginPage> {
                               'Ingresar al Sistema',
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: 0.5,
                               ),
                             ),
                           ),
                     const SizedBox(height: 16),
+
+                    
                     TextButton(
                       onPressed: () => _showRecoveryDialog(context, vm),
                       style: TextButton.styleFrom(
@@ -219,13 +242,13 @@ class _LoginPageState extends State<LoginPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Ingresa tu RUT para recibir el enlace de restauración en tu correo registrado.'),
+              const Text('Ingresa el correo electrónico asociado a tu cuenta.'),
               const SizedBox(height: 10),
               TextField(
-                controller: recoveryRutController,
-                keyboardType: TextInputType.text,
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  labelText: 'RUT (con guión y DV)',
+                  labelText: 'Correo electrónico',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -248,6 +271,8 @@ class _LoginPageState extends State<LoginPage> {
                 Navigator.of(dialogContext).pop(); 
 
                 final exito = await vm.recoverPassword(rutInput);
+                
+                
 
                 if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(

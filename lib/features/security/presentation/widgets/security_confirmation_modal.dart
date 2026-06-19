@@ -1,20 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Modal de confirmación obligatorio que se muestra antes de enviar cambios
-/// de permisos al servidor (cumple RNF11: acción crítica con confirmación
-/// explícita y registro de auditoría).
-///
-/// Uso:
-/// ```dart
-/// final confirmed = await showDialog<bool>(
-///   context: context,
-///   barrierDismissible: false,
-///   builder: (_) => SecurityConfirmationModal(roleName: 'JEFE'),
-/// );
-/// if (confirmed == true) { /* guardar */ }
-/// ```
+
+
 class SecurityConfirmationModal extends StatelessWidget {
-  /// Nombre del rol cuyos permisos se van a modificar (en mayúsculas).
+  
   final String roleName;
 
   const SecurityConfirmationModal({
@@ -106,9 +95,7 @@ class _ModalCardState extends State<_ModalCard>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Header con ícono de advertencia
-  // -------------------------------------------------------------------------
+  
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
@@ -147,9 +134,7 @@ class _ModalCardState extends State<_ModalCard>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Cuerpo con descripción y advertencias
-  // -------------------------------------------------------------------------
+  
   Widget _buildBody() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
@@ -193,22 +178,20 @@ class _ModalCardState extends State<_ModalCard>
             text: 'Esta acción quedará registrada en los logs de auditoría del sistema.',
           ),
           const SizedBox(height: 16),
-          // Separador
+          
           const Divider(color: Color(0xFFE5E7EB)),
         ],
       ),
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Botones Aceptar / Cancelar
-  // -------------------------------------------------------------------------
+  
   Widget _buildActions() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Row(
         children: [
-          // Cancelar
+          
           Expanded(
             child: OutlinedButton(
               onPressed: () => _close(false),
@@ -229,7 +212,7 @@ class _ModalCardState extends State<_ModalCard>
             ),
           ),
           const SizedBox(width: 12),
-          // Aceptar
+          
           Expanded(
             child: FilledButton(
               onPressed: () => _close(true),
@@ -255,9 +238,7 @@ class _ModalCardState extends State<_ModalCard>
   }
 }
 
-// ---------------------------------------------------------------------------
-// Item de advertencia reutilizable
-// ---------------------------------------------------------------------------
+
 
 class _WarningItem extends StatelessWidget {
   final IconData icon;
