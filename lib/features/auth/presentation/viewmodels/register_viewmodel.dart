@@ -19,6 +19,7 @@ class RegisterViewModel extends ChangeNotifier {
     required String correo,
     required String cargo,
     required String rol,
+    required double sueldoBase,
     required String adminRut, 
     required String password,          
     required String confirmPassword,  
@@ -47,6 +48,8 @@ class RegisterViewModel extends ChangeNotifier {
         fechaCreacion: DateTime.now(),
         creadoPorUserId: adminRut,
         password: password, 
+        sueldoBase: sueldoBase,
+       
       );
 
       

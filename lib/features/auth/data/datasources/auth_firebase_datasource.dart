@@ -8,21 +8,15 @@ class AuthFirebaseDatasource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance; 
 
   
-  String _normalizarRut(String rut) {
-    String limpio = rut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
-    if (limpio.length < 2) return limpio;
-    String cuerpo = limpio.substring(0, limpio.length - 1);
-    String dv = limpio.substring(limpio.length - 1);
-    return '$cuerpo-$dv'; 
-  }
+  
 
-  String _rutToEmail(String rut) => '${_normalizarRut(rut)}@imprentafuentes.cl';
+  
 
-  Future<UserEntity> authenticate(String rut, String password) async {
-    final rutEstandar = _normalizarRut(rut);
+  Future<UserEntity> authenticate(String email,String password) async {
+    
     final prefs = await SharedPreferences.getInstance();
-    final attemptsKey = 'login_attempts_${_rutToEmail(rut)}';
-    final lockoutKey = 'lockout_until_${_rutToEmail(rut)}';
+    final attemptsKey = 'login_attempts_$email';
+    final lockoutKey = 'lockout_until_$email';
 
     try {
       
@@ -42,7 +36,7 @@ class AuthFirebaseDatasource {
 
       
       final credential = await _auth.signInWithEmailAndPassword(
-        email: _rutToEmail(rut),
+        email: email,
         password: password,
       );
 
@@ -56,17 +50,19 @@ class AuthFirebaseDatasource {
       String role = 'Operario'; 
       bool activeStatus = true; 
       String nombreUsuario = 'Usuario';
-      String rutEstandar = '';
+      
 
       final usersQuery = await _firestore
           .collection('usuarios')
-          .where('correo', isEqualTo: _rutToEmail(rut))
+          .where('correo', isEqualTo: email)
           .limit(1)
           .get();
       
       if (usersQuery.docs.isNotEmpty) {
         final userDoc = usersQuery.docs.first;
         final data = userDoc.data();
+
+        final String rutEstandar = data['rut'] ?? '';
         
         
         role = data['rol'] ?? data['cargo'] ?? 'Operario';
@@ -78,17 +74,22 @@ class AuthFirebaseDatasource {
         } else if (data['estado'] != null) {
           activeStatus = data['estado'].toString().toLowerCase() == 'activo';
         }
+
+        return UserEntity(
+          id: user.uid,
+          rut: rutEstandar,
+          nombre: nombreUsuario,
+          password: '',
+          role: role,
+          isActive: activeStatus, 
+        );
+
+      } else {
+        throw Exception('Usuario no encontrado en la base de datos');
       }
 
       
-      return UserEntity(
-        id: user.uid,
-        rut: rutEstandar,
-        nombre: nombreUsuario,
-        password: '',
-        role: role,
-        isActive: activeStatus, 
-      );
+      
 
     } on FirebaseAuthException catch (e) {
       if (e.code == 'wrong-password' || e.code == 'invalid-credential' || e.code == 'user-not-found') {

@@ -242,13 +242,13 @@ class _LoginPageState extends State<LoginPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Ingresa el correo electrónico asociado a tu cuenta.'),
+              const Text('Ingresa tu RUT para recuperar tu contraseña.'),
               const SizedBox(height: 10),
               TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
+                controller: recoveryRutController,
+                keyboardType: TextInputType.text,
                 decoration: const InputDecoration(
-                  labelText: 'Correo electrónico',
+                  labelText: 'RUT (con guión y DV)',
                   border: OutlineInputBorder(),
                 ),
               ),

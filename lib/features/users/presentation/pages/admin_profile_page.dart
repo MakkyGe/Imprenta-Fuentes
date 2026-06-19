@@ -22,6 +22,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   final _nombreController = TextEditingController();
   final _correoController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _sueldoBaseController = TextEditingController();
   
   String? _selectedCargo;
   String? _selectedRol;
@@ -43,6 +44,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     _nombreController.dispose();
     _correoController.dispose();
     _passwordController.dispose();
+    _sueldoBaseController.dispose();
     super.dispose();
   }
 
@@ -100,6 +102,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
         fechaCreacion: vm.isEditingMode ? vm.currentProfile!.fechaCreacion : DateTime.now(),
         creadoPorUserId: vm.isEditingMode ? vm.currentProfile!.creadoPorUserId : 'admin_id',
         password: _passwordController.text,
+        sueldoBase: double.tryParse(_sueldoBaseController.text) ?? 0.0,
       );
 
       final success = await vm.saveProfile(newProfile, _passwordController.text);

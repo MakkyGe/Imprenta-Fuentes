@@ -66,12 +66,15 @@ class LoginViewModel extends ChangeNotifier {
         return "Usuario no registrado";
       }
 
-      final String? realEmail = userDoc.data()?['correo'];
-      if (realEmail == null || realEmail.isEmpty) {
+      final String? rawEmail = userDoc.data()?['correo'];
+      if (rawEmail == null || rawEmail.isEmpty) {
         _isLoading = false;
         notifyListeners();
         return "El usuario no posee un correo válido asignado";
       }
+
+      final String realEmail = rawEmail.trim();
+      
 
       final user = await authRepository.login(realEmail, password);
       
@@ -85,8 +88,10 @@ class LoginViewModel extends ChangeNotifier {
       return null;
       
     } catch (e) {
+      
       _isLoading = false;
       notifyListeners();
+      
 
       String errorMessage = e.toString().replaceAll('Exception: ', '');
       if (errorMessage.contains('user-not-found') || errorMessage.contains('invalid-credential')) {

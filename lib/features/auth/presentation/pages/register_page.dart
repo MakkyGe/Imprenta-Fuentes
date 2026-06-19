@@ -23,6 +23,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _correoController = TextEditingController();
   final _passwordController = TextEditingController();
   final _repeatPasswordController = TextEditingController();
+  final _sueldoBaseController = TextEditingController();
 
   
   String? _cargoSeleccionado;
@@ -40,6 +41,8 @@ class _RegisterPageState extends State<RegisterPage> {
     _correoController.dispose();
     _passwordController.dispose();
     _repeatPasswordController.dispose();
+    _sueldoBaseController.dispose();
+    
     super.dispose();
   }
 
@@ -63,6 +66,7 @@ class _RegisterPageState extends State<RegisterPage> {
         adminRut: adminRutEnSesion, 
         password: _passwordController.text,
         confirmPassword: _repeatPasswordController.text, 
+        sueldoBase: double.tryParse(_sueldoBaseController.text) ?? 0.0,
       );
 
       if (!mounted) return;
