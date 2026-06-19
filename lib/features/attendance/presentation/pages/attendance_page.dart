@@ -16,21 +16,22 @@ class _AttendancePageState extends State<AttendancePage> {
   @override
   void initState() {
     super.initState();
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AttendanceViewModel>().loadLastMark(widget.userRut);
     });
   }
 
   String _formatDateTime(DateTime dateTime) {
-    
-    final localTime = dateTime.toLocal();
-    final day = localTime.day.toString().padLeft(2, '0');
-    final month = localTime.month.toString().padLeft(2, '0');
-    final year = localTime.year;
-    final hour = localTime.hour.toString().padLeft(2, '0');
-    final minute = localTime.minute.toString().padLeft(2, '0');
-    final second = localTime.second.toString().padLeft(2, '0');
+    final chileTime = dateTime.isUtc 
+        ? dateTime.subtract(const Duration(hours: 4)) 
+        : dateTime.toUtc().subtract(const Duration(hours: 4));
+
+    final day = chileTime.day.toString().padLeft(2, '0');
+    final month = chileTime.month.toString().padLeft(2, '0');
+    final year = chileTime.year;
+    final hour = chileTime.hour.toString().padLeft(2, '0');
+    final minute = chileTime.minute.toString().padLeft(2, '0');
+    final second = chileTime.second.toString().padLeft(2, '0');
     return "$day/$month/$year $hour:$minute:$second";
   }
 
@@ -68,7 +69,6 @@ class _AttendancePageState extends State<AttendancePage> {
         final actionText = type == MarkType.entrada ? "Entrada" : "Salida";
         _showSafeSnackBar("$actionText registrada correctamente.", isError: false);
       } else {
-        
         final cleanMsg = viewModel.errorMessage?.replaceAll('Exception: ', '') ?? 'Ocurrió un error inesperado';
         _showSafeSnackBar(cleanMsg, isError: true);
       }
@@ -124,20 +124,19 @@ class _AttendancePageState extends State<AttendancePage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              
               if (viewModel.isOffline)
                 Container(
                   color: Colors.amber.shade700,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
+                  child: const Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.wifi_off_rounded,
                         color: Colors.white,
                         size: 24,
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
+                      SizedBox(width: 12),
+                      Expanded(
                         child: Text(
                           'Modo sin conexión: Las marcas se guardarán en tu teléfono y se subirán automáticamente al recuperar red.',
                           style: TextStyle(
@@ -150,7 +149,6 @@ class _AttendancePageState extends State<AttendancePage> {
                     ],
                   ),
                 ),
-
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(20.0),
@@ -158,7 +156,6 @@ class _AttendancePageState extends State<AttendancePage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 10),
-                      
                       Card(
                         color: Colors.white,
                         elevation: 0,
@@ -189,15 +186,9 @@ class _AttendancePageState extends State<AttendancePage> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
-                      
                       _buildStatusCard(viewModel),
-
                       const SizedBox(height: 20),
-
-                      
                       Card(
                         color: Colors.white,
                         elevation: 0,
@@ -244,7 +235,6 @@ class _AttendancePageState extends State<AttendancePage> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    
                                     TextButton.icon(
                                       onPressed: () => _handlePunch(viewModel, MarkType.entrada),
                                       icon: const Icon(Icons.login_rounded, size: 20, color: Color(0xFF2E7D32)),
@@ -265,7 +255,6 @@ class _AttendancePageState extends State<AttendancePage> {
                                       ),
                                     ),
                                     const SizedBox(height: 14),
-                                    
                                     TextButton.icon(
                                       onPressed: () => _handlePunch(viewModel, MarkType.salida),
                                       icon: const Icon(Icons.logout_rounded, size: 20, color: Color(0xFFE65100)),
