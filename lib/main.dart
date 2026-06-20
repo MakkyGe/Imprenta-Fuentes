@@ -18,7 +18,6 @@ import 'package:imprenta_fuentes/features/work_orders/domain/usecases/update_wor
 import 'package:imprenta_fuentes/features/work_orders/presentation/viewmodels/work_orders_viewmodel.dart';
 import 'package:imprenta_fuentes/features/work_orders/presentation/pages/work_orders_list_page.dart';
 
-
 // Casos de Uso
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
@@ -54,10 +53,6 @@ void main() async {
   // Inicialización de SharedPreferences para persistencia local de asistencia
   final sharedPreferences = await SharedPreferences.getInstance();
 
-  
-
-  
-
   // 1. Inicializamos el origen de datos de auditoría requerido
   final auditDatasource = AuditFirestoreDatasource();
 
@@ -68,14 +63,18 @@ void main() async {
 
   // 3. Inicializamos dependencias de Asistencia
   final networkInfo = NetworkInfoImpl();
-  final attendanceLocalDataSource = AttendanceLocalDataSourceImpl(sharedPreferences: sharedPreferences);
+  final attendanceLocalDataSource = AttendanceLocalDataSourceImpl(
+    sharedPreferences: sharedPreferences,
+  );
   final attendanceRemoteDataSource = AttendanceRemoteDataSource();
   final attendanceRepository = AttendanceRepositoryImpl(
     remoteDataSource: attendanceRemoteDataSource,
     localDataSource: attendanceLocalDataSource,
     networkInfo: networkInfo,
   );
-  final registerAttendanceUseCase = RegisterAttendanceUseCase(attendanceRepository);
+  final registerAttendanceUseCase = RegisterAttendanceUseCase(
+    attendanceRepository,
+  );
 
   // 4. Inicializamos dependencias de Órdenes de Trabajo
   final workOrderRepository = WorkOrderRepositoryImpl(
@@ -155,7 +154,6 @@ void main() async {
   );
 }
 
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -174,11 +172,15 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginPage(),
         '/home': (context) => const HomePage(role: 'Operario'),
         '/gestion_usuarios': (context) {
-          final adminRut = (ModalRoute.of(context)?.settings.arguments as String?) ?? '12345678-9';
+          final adminRut =
+              (ModalRoute.of(context)?.settings.arguments as String?) ??
+              '12345678-9';
           return GestionUsuariosPage(adminRut: adminRut);
         },
         '/attendance': (context) {
-          final userRut = (ModalRoute.of(context)?.settings.arguments as String?) ?? '12345678-9';
+          final userRut =
+              (ModalRoute.of(context)?.settings.arguments as String?) ??
+              '12345678-9';
           return AttendancePage(userRut: userRut);
         },
         '/work_orders': (context) => const WorkOrdersListPage(),

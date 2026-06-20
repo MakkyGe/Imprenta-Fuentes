@@ -35,6 +35,28 @@ class AttendanceRemoteDataSource {
       data['timestamp'] = Timestamp.fromDate(DateTime.now().toUtc());
     }
 
+    final markTimestamp = data['timestamp'] as Timestamp;
+
+    final userDoc = await _db.collection('usuarios').doc(userId).get();
+    if (userDoc.exists) {
+      final userData = userDoc.data();
+      if (userData != null && userData['fechaCreacion'] != null) {
+        Timestamp? userCreatedTimestamp;
+        if (userData['fechaCreacion'] is Timestamp) {
+          userCreatedTimestamp = userData['fechaCreacion'] as Timestamp;
+        } else if (userData['fechaCreacion'] is String) {
+          final parsed = DateTime.tryParse(userData['fechaCreacion']);
+          if (parsed != null) {
+            userCreatedTimestamp = Timestamp.fromDate(parsed);
+          }
+        }
+
+        if (userCreatedTimestamp != null && markTimestamp.compareTo(userCreatedTimestamp) < 0) {
+          return null;
+        }
+      }
+    }
+
     return AttendanceMarkModel.fromJson(data, doc.id);
   }
 
