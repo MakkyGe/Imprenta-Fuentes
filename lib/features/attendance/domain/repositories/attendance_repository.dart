@@ -9,4 +9,7 @@ abstract class AttendanceRepository {
 
   
   Future<void> saveRecord(AttendanceMark mark);
+
+  // Añade esta línea dentro de tu clase abstracta AttendanceRepository
+Future<List<AttendanceMark>> getStaffRecords();
 }

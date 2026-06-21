@@ -20,15 +20,13 @@ class _LoginPageState extends State<LoginPage> {
   final _rutController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  
   static const Color azulCorporativo = Color(0xFF1A4D6C); 
   static const Color fondoGrisClaro = Color(0xFFF8F9FA);  
   static const Color textoOscuro = Color(0xFF212529);       
   static const Color textoSecundario = Color(0xFF6C757D);  
 
-  
   String _formatRutForLogin(String rawRut) {
-    String clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
+    String clean = rawRut.replaceAll('.', '').replaceAll('-', '').replaceAll(' ', '').trim().toUpperCase();
     if (clean.length < 2) return clean;
     
     String body = clean.substring(0, clean.length - 1);
@@ -38,7 +36,6 @@ class _LoginPageState extends State<LoginPage> {
 
   void _onLogin(LoginViewModel vm) async {
     if (_formKey.currentState!.validate()) {
-      
       final inputRut = _formatRutForLogin(_rutController.text);
 
       final errorMessage = await vm.login(
@@ -48,7 +45,6 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      
       if (errorMessage != null) {
         final bool isInactive = errorMessage.contains('inactiva');
         
@@ -60,13 +56,9 @@ class _LoginPageState extends State<LoginPage> {
             duration: const Duration(seconds: 4),
           ),
         );
-       }
-
-      
-      else {
+      } else {
         final currentRole = vm.currentUser?.role;
 
-        
         if (currentRole == 'Administrador' || currentRole == 'Admin') {
           final loginViewModel = Provider.of<LoginViewModel>(context, listen: false);
           final role = loginViewModel.currentUser?.role ?? 'Operario';
@@ -77,10 +69,7 @@ class _LoginPageState extends State<LoginPage> {
               builder: (context) => HomePage(role: role),
             ),
           );
-        }
-
-        
-        else {
+        } else {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -109,7 +98,6 @@ class _LoginPageState extends State<LoginPage> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Container(
-            
             constraints: const BoxConstraints(maxWidth: 450),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -131,7 +119,6 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    
                     Center(
                       child: Image.asset(
                         'assets/images/ImprentaFuentes.png',
@@ -141,7 +128,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 24),
 
-                    
                     const Text(
                       'Inicio de Sesión',
                       textAlign: TextAlign.center,
@@ -164,7 +150,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 32),
 
-                    
                     AuthTextField(
                       controller: _rutController,
                       label: 'RUT (con guión y dígito verificador)',
@@ -172,7 +157,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 20),
 
-                   
                     AuthTextField(
                       controller: _passwordController,
                       label: 'Contraseña',
@@ -181,7 +165,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 32),
 
-                    
                     vm.isLoading
                         ? const Center(child: CircularProgressIndicator(color: azulCorporativo))
                         : ElevatedButton(
@@ -206,7 +189,6 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                     const SizedBox(height: 16),
 
-                    
                     TextButton(
                       onPressed: () => _showRecoveryDialog(context, vm),
                       style: TextButton.styleFrom(
@@ -246,7 +228,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: recoveryRutController,
-                keyboardType: TextInputType.text,
+                keyboardType: TextInputType.visiblePassword,
                 decoration: const InputDecoration(
                   labelText: 'RUT (con guión y DV)',
                   border: OutlineInputBorder(),
@@ -270,20 +252,19 @@ class _LoginPageState extends State<LoginPage> {
 
                 Navigator.of(dialogContext).pop(); 
 
-                final exito = await vm.recoverPassword(rutInput);
-                
-                
+                final formattedRut = _formatRutForLogin(rutInput);
+                final exito = await vm.recoverPassword(formattedRut);
 
                 if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(exito 
-                          ? 'Enlace enviado exitosamente.' 
-                          : 'Error al enviar enlace. Revisa el RUT ingresado.'),
-                        backgroundColor: exito ? Colors.green : Colors.red,
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(exito 
+                        ? 'Enlace enviado exitosamente.' 
+                        : 'Error al enviar enlace. Revisa el RUT ingresado.'),
+                      backgroundColor: exito ? Colors.green : Colors.red,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
                 }
               },
             ),

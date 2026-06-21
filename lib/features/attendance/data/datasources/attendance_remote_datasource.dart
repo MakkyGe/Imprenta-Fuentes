@@ -60,6 +60,21 @@ class AttendanceRemoteDataSource {
     return AttendanceMarkModel.fromJson(data, doc.id);
   }
 
+  Future<List<AttendanceMarkModel>> getStaffRecords() async {
+    final querySnapshot = await _db
+        .collection(_collection)
+        .orderBy('timestamp', descending: true)
+        .get();
+
+    return querySnapshot.docs.map((doc) {
+      final data = doc.data();
+      if (data['timestamp'] == null) {
+        data['timestamp'] = Timestamp.fromDate(DateTime.now().toUtc());
+      }
+      return AttendanceMarkModel.fromJson(data, doc.id);
+    }).toList();
+  }
+
   Future<void> saveBatchRecords(List<AttendanceMarkModel> marks) async {
     if (marks.isEmpty) return;
 

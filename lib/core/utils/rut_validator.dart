@@ -4,23 +4,23 @@ class RutValidator {
       return 'El RUT es obligatorio';
     }
 
-    // Limpiamos el formato (quitamos puntos y guiones)
-    String rutLimpio = value.replaceAll('.', '').replaceAll('-', '').toUpperCase();
+    if (!value.contains('-')) {
+      return 'Debe incluir el guion (ej: 12345678-K)';
+    }
+
+    String rutLimpio = value.replaceAll('.', '').replaceAll('-', '').replaceAll(' ', '').trim().toUpperCase();
 
     if (rutLimpio.length < 8) {
       return 'El RUT es muy corto';
     }
 
-    // Separar cuerpo y dígito verificador
     String cuerpo = rutLimpio.substring(0, rutLimpio.length - 1);
     String dv = rutLimpio.substring(rutLimpio.length - 1);
 
-    // Validar que el cuerpo sean puros números
     if (int.tryParse(cuerpo) == null) {
       return 'RUT inválido';
     }
 
-    // Cálculo matemático del Módulo 11
     int suma = 0;
     int multiplicador = 2;
 
@@ -36,6 +36,6 @@ class RutValidator {
       return 'El RUT no es válido';
     }
 
-    return null; // El RUT está perfecto
+    return null; 
   }
 }

@@ -83,6 +83,21 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     return null;
   }
 
+  @override
+  Future<List<AttendanceMark>> getStaffRecords() async {
+    final isConnected = kIsWeb ? true : await networkInfo.isConnected;
+
+    if (isConnected) {
+      try {
+        return await remoteDataSource.getStaffRecords();
+      } catch (e) {
+        debugPrint("Error al obtener asistencia remota del personal: $e. Consultando respaldo local...");
+      }
+    }
+    
+    return await localDataSource.getPendingRecords();
+  }
+
   Future<void> _syncPendingRecords() async {
     try {
       final pending = await localDataSource.getPendingRecords();

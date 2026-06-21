@@ -11,20 +11,17 @@ import 'package:imprenta_fuentes/features/users/domain/usecases/get_my_profile_u
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
-// Trabajo imports
 import 'package:imprenta_fuentes/features/work_orders/data/datasources/work_order_firestore_datasource.dart';
 import 'package:imprenta_fuentes/features/work_orders/data/repositories/work_order_repository_impl.dart';
 import 'package:imprenta_fuentes/features/work_orders/domain/usecases/update_work_order_status_usecase.dart';
 import 'package:imprenta_fuentes/features/work_orders/presentation/viewmodels/work_orders_viewmodel.dart';
 import 'package:imprenta_fuentes/features/work_orders/presentation/pages/work_orders_list_page.dart';
 
-// Casos de Uso
 import 'package:imprenta_fuentes/features/users/domain/usecases/create_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/edit_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/deactivate_user_profile_usecase.dart';
 import 'package:imprenta_fuentes/features/users/domain/usecases/delete_user_profile_usecase.dart';
 
-// 👇 IMPORTACIÓN AGREGADA: Necesaria para el flujo de auditoría que piden tus UseCases
 import 'package:imprenta_fuentes/features/users/data/datasources/audit_firestore_datasource.dart';
 
 import 'package:imprenta_fuentes/features/auth/presentation/pages/auth_wrapper.dart';
@@ -34,11 +31,10 @@ import 'package:imprenta_fuentes/features/users/presentation/pages/gestion_usuar
 import 'package:firebase_core/firebase_core.dart';
 import 'package:imprenta_fuentes/firebase_options.dart';
 
-// Asistencia imports
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:imprenta_fuentes/core/network/network_info_impl.dart';
 import 'package:imprenta_fuentes/features/attendance/data/datasources/attendance_local_datasource_impl.dart';
-import 'package:imprenta_fuentes/features/attendance/data/datasources/attendance_remote_datasource.dart';
+import  'package:imprenta_fuentes/features/attendance/data/datasources/attendance_remote_datasource.dart';
 import 'package:imprenta_fuentes/features/attendance/data/repositories/attendance_repository_impl.dart';
 import 'package:imprenta_fuentes/features/attendance/domain/usecases/register_attendance_usecase.dart';
 import 'package:imprenta_fuentes/features/attendance/presentation/viewmodels/attendance_viewmodel.dart';
@@ -50,18 +46,14 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Inicialización de SharedPreferences para persistencia local de asistencia
   final sharedPreferences = await SharedPreferences.getInstance();
 
-  // 1. Inicializamos el origen de datos de auditoría requerido
   final auditDatasource = AuditFirestoreDatasource();
 
-  // 2. Inicializamos el repositorio de perfiles
   final userRepository = UserProfileRepositoryImpl(
     datasource: UserFirestoreDatasource(),
   );
 
-  // 3. Inicializamos dependencias de Asistencia
   final networkInfo = NetworkInfoImpl();
   final attendanceLocalDataSource = AttendanceLocalDataSourceImpl(
     sharedPreferences: sharedPreferences,
@@ -76,7 +68,6 @@ void main() async {
     attendanceRepository,
   );
 
-  // 4. Inicializamos dependencias de Órdenes de Trabajo
   final workOrderRepository = WorkOrderRepositoryImpl(
     datasource: WorkOrderFirestoreDatasource(),
   );
@@ -108,13 +99,11 @@ void main() async {
             authDatasource: AuthFirebaseDatasource(),
           ),
         ),
-        // 👇 CONFIGURACIÓN FIEL A TUS CONSTRUCTORES REALES
         ChangeNotifierProvider(
           create: (_) => UsersViewModel(
             repository: userRepository,
             createUseCase: CreateUserProfileUseCase(userRepository),
             deactivateUseCase: DeactivateUserProfileUseCase(userRepository),
-            // Estos dos reciben tanto el repositorio como la auditoría:
             editUseCase: EditUserProfileUseCase(
               userRepository,
               auditDatasource,
@@ -178,10 +167,11 @@ class MyApp extends StatelessWidget {
           return GestionUsuariosPage(adminRut: adminRut);
         },
         '/attendance': (context) {
-          final userRut =
-              (ModalRoute.of(context)?.settings.arguments as String?) ??
-              '12345678-9';
-          return AttendancePage(userRut: userRut);
+          final args = ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
+          final userRut = args?['userRut'] ?? '12345678-9';
+          final userRole = args?['userRole'] ?? 'Operario';
+
+          return AttendancePage(userRut: userRut, userRole: userRole);
         },
         '/work_orders': (context) => const WorkOrdersListPage(),
       },

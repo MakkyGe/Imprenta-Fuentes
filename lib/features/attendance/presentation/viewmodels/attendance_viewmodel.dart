@@ -13,6 +13,7 @@ class AttendanceViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isOffline = false;
   AttendanceMark? _lastMark;
+  List<AttendanceMark> _allAttendanceRecords = [];
   String? _errorMessage;
   String? _successMessage;
 
@@ -29,6 +30,7 @@ class AttendanceViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isOffline => _isOffline;
   AttendanceMark? get lastMark => _lastMark;
+  List<AttendanceMark> get allAttendanceRecords => _allAttendanceRecords;
   String? get errorMessage => _errorMessage;
   String? get successMessage => _successMessage;
 
@@ -38,20 +40,16 @@ class AttendanceViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  
   Future<void> _initNetworkMonitoring() async {
-    
     _isOffline = !(await networkInfo.isConnected);
     notifyListeners();
 
-    
     _connectivitySubscription = networkInfo.onConnectivityChanged.listen((isConnected) {
       _isOffline = !isConnected;
       notifyListeners();
     });
   }
 
-  
   Future<void> loadLastMark(String userId) async {
     try {
       _lastMark = await repository.getLastRecord(userId);
@@ -61,7 +59,21 @@ class AttendanceViewModel extends ChangeNotifier {
     }
   }
 
-  
+  Future<void> loadStaffAttendance() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      _allAttendanceRecords = await repository.getStaffRecords();
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> registerPunch(String userId, MarkType type) async {
     _isLoading = true;
     _errorMessage = null;
@@ -73,7 +85,6 @@ class AttendanceViewModel extends ChangeNotifier {
       _successMessage = type == MarkType.entrada
           ? "Marca de Entrada registrada correctamente."
           : "Marca de Salida registrada correctamente.";
-      
       
       await loadLastMark(userId);
       _isLoading = false;
