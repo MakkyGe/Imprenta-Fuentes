@@ -10,7 +10,7 @@ class ConsecutivePunchException implements Exception {
 
 class CooldownException implements Exception {
   final String message;
-  CooldownException([this.message = 'Debes esperar al menos 2 minutos entre marcas.']);
+  CooldownException([this.message = 'Debes esperar entre marcas.']);
 
   @override
   String toString() => message;

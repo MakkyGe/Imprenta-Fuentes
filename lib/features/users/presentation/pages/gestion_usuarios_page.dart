@@ -29,7 +29,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
     final usersViewModel = context.watch<UsersViewModel>();
     final colors = Theme.of(context).colorScheme;
     
-    
     final filteredUsers = usersViewModel.users.where((user) {
       final query = _searchQuery.toLowerCase();
       return user.nombre.toLowerCase().contains(query) ||
@@ -123,14 +122,12 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 90),
                           itemCount: filteredUsers.length,
                           itemBuilder: (context, index) {
                             final user = filteredUsers[index];
                             final esElMismoAdmin = user.rut == widget.adminRut;
                             final initial = user.nombre.trim().isNotEmpty ? user.nombre.trim()[0].toUpperCase() : '?';
-
-                            
 
                             return Card(
                               color: Colors.white,
@@ -138,7 +135,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                               margin: const EdgeInsets.only(bottom: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(20.0),
@@ -222,7 +218,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                         Expanded(
                                           child: _buildDetailRow(
                                             icon: Icons.work_outline_rounded,
-                                            
                                             value: 'Cargo: ${user.cargo}',
                                           ),
                                         ),
@@ -230,14 +225,11 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                         Expanded(
                                           child: _buildDetailRow(
                                             icon: Icons.admin_panel_settings_outlined,
-                                            
                                             value: 'Rol: ${user.rol}',
-                                            
                                           ),
                                         ),
                                       ],
                                     ),
-                                    
                                     if (!esElMismoAdmin) ...[
                                       const Divider(height: 24, color: Color(0xFFE5E7EB)),
                                       Row(
@@ -264,14 +256,11 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                               style: TextStyle(color: Color(0xFF1A5276), fontWeight: FontWeight.w600, fontSize: 13),
                                             ),
                                             style: TextButton.styleFrom(
-                                              
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
                                           ), 
-                                          
                                           const SizedBox(width: 8),
-                                          
                                           TextButton.icon(
                                             onPressed: () => _confirmDelete(user),
                                             icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFD32F2F)),
@@ -280,7 +269,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
                                               style: TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.w600, fontSize: 13),
                                             ),
                                             style: TextButton.styleFrom(
-                                              
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             ),
@@ -318,10 +306,6 @@ class _GestionUsuariosPageState extends State<GestionUsuariosPage> {
       ),
     );
   }
-
-  
-
-
 
   Widget _buildDetailRow({
   required IconData icon,

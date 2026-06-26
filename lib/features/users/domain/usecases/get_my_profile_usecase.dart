@@ -15,20 +15,22 @@ class GetMyProfileUseCase {
       throw Exception('No hay ninguna sesión activa en Firebase Auth.');
     }
 
-    
     final uid = user.uid;
     if (uid.isEmpty) {
       throw Exception('El UID de la sesión activa es inválido.');
     }
 
-    
     final email = user.email;
     if (email == null || !email.contains('@')) {
       throw Exception('El usuario con UID $uid no tiene un formato de correo válido.');
     }
-    final rawRut = email.split('@').first;
 
-    
+    final profileByEmail = await repository.getProfileByEmail(email);
+    if (profileByEmail != null) {
+      return profileByEmail;
+    }
+
+    final rawRut = email.split('@').first;
     final clean = rawRut.replaceAll('.', '').replaceAll('-', '').trim().toUpperCase();
     if (clean.length < 2) {
       return await repository.getProfileByRut(clean);
@@ -37,7 +39,6 @@ class GetMyProfileUseCase {
     final dv = clean.substring(clean.length - 1);
     final rut = '$body-$dv';
 
-    
     return await repository.getProfileByRut(rut);
   }
 }

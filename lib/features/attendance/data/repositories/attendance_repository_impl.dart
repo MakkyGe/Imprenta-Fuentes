@@ -19,41 +19,39 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     required this.localDataSource,
     required this.networkInfo,
   }) {
-    
-    _networkSubscription = networkInfo.onConnectivityChanged.listen((isConnected) {
-      if (isConnected) {
-        _syncPendingRecords();
-      }
-    });
+    if (!kIsWeb) {
+      _networkSubscription = networkInfo.onConnectivityChanged.listen((isConnected) {
+        if (isConnected) {
+          _syncPendingRecords();
+        }
+      });
+    }
   }
 
-  
   void dispose() {
     _networkSubscription?.cancel();
   }
 
   @override
   Future<void> saveRecord(AttendanceMark mark) async {
-    final isConnected = await networkInfo.isConnected;
+    final isConnected = kIsWeb ? true : await networkInfo.isConnected;
     final model = AttendanceMarkModel.fromEntity(mark);
 
     if (isConnected) {
-      
       final onlineMark = AttendanceMarkModel(
         id: model.id,
         userId: model.userId,
         type: model.type,
-        timestamp: model.timestamp,
+        timestamp: DateTime.now().toUtc(),
         isSynchronized: true,
       );
       await remoteDataSource.saveRecord(onlineMark);
     } else {
-      
       final offlineMark = AttendanceMarkModel(
         id: model.id,
         userId: model.userId,
         type: model.type,
-        timestamp: model.timestamp,
+        timestamp: DateTime.now().toUtc(),
         isSynchronized: false,
       );
       await localDataSource.saveRecordLocal(offlineMark);
@@ -62,7 +60,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
   @override
   Future<AttendanceMark?> getLastRecord(String userId) async {
-    final isConnected = await networkInfo.isConnected;
+    final isConnected = kIsWeb ? true : await networkInfo.isConnected;
 
     if (isConnected) {
       try {
@@ -71,16 +69,13 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
           return remoteRecord;
         }
       } catch (e) {
-      
         debugPrint("Error consultando último registro remoto: $e. Consultando base local...");
       }
     }
 
-    
     final localRecords = await localDataSource.getPendingRecords();
     final userLocalRecords = localRecords.where((r) => r.userId == userId).toList();
     if (userLocalRecords.isNotEmpty) {
-      
       userLocalRecords.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return userLocalRecords.first;
     }
@@ -88,7 +83,21 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     return null;
   }
 
-  
+  @override
+  Future<List<AttendanceMark>> getStaffRecords() async {
+    final isConnected = kIsWeb ? true : await networkInfo.isConnected;
+
+    if (isConnected) {
+      try {
+        return await remoteDataSource.getStaffRecords();
+      } catch (e) {
+        debugPrint("Error al obtener asistencia remota del personal: $e. Consultando respaldo local...");
+      }
+    }
+    
+    return await localDataSource.getPendingRecords();
+  }
+
   Future<void> _syncPendingRecords() async {
     try {
       final pending = await localDataSource.getPendingRecords();
@@ -96,7 +105,6 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
       final models = pending.map((e) => AttendanceMarkModel.fromEntity(e)).toList();
       await remoteDataSource.saveBatchRecords(models);
-      
       
       await localDataSource.clearPendingRecords();
       debugPrint("Sincronización exitosa en background: ${models.length} marcas registradas en la nube.");

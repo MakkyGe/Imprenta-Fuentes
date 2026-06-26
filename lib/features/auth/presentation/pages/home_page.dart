@@ -56,7 +56,8 @@ class _HomePageState extends State<HomePage> {
 
     final String adminRut = userSession?.rut ?? 'Sin RUT';
     final String userName = userSession?.nombre ?? 'Usuario';
-    final bool isAdministrator = userSession?.role == 'Administrador';
+    final String userRole = userSession?.role ?? 'Sin Rol';
+    final bool isAdministrator = userRole == 'Administrador';
 
     final datasource = UserFirestoreDatasource();
     final repository = UserProfileRepositoryImpl(datasource: datasource);
@@ -80,7 +81,6 @@ class _HomePageState extends State<HomePage> {
             child: Row(
               mainAxisSize: MainAxisSize.min, 
               children: [
-                
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -103,14 +103,11 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-                
                 const SizedBox(width: 12), 
-              
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: Colors.white,
                   child: Text(
-                    
                     userName.isNotEmpty ? userName[0].toUpperCase() : '',
                     style: const TextStyle(
                       color: Color(0xFF1A5276), 
@@ -124,7 +121,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -133,14 +129,14 @@ class _HomePageState extends State<HomePage> {
             children: [
               const SizedBox(height: 10),
               Text(
-                '¡Bienvenido, ${userSession?.role ?? "Usuario"}!',
+                '¡Bienvenido, $userRole!',
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Rol asignado: ${userSession?.role ?? "Sin Rol"}',
+                'Rol asignado: $userRole',
                 style: const TextStyle(
                   color: Colors.grey,
                   fontWeight: FontWeight.w500,
@@ -175,7 +171,10 @@ class _HomePageState extends State<HomePage> {
                       Navigator.pushNamed(
                         context,
                         '/attendance',
-                        arguments: adminRut,
+                        arguments: {
+                          'userRut': adminRut,
+                          'userRole': userRole,
+                        },
                       );
                     },
                   ),
@@ -209,7 +208,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
                 Card(
                   elevation: 2,
                   shape: RoundedRectangleBorder(
@@ -327,7 +325,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ] else ...[
-                
                 const SizedBox(height: 8),
                 Card(
                   elevation: 2,
@@ -355,7 +352,10 @@ class _HomePageState extends State<HomePage> {
                       Navigator.pushNamed(
                         context, 
                         '/attendance', 
-                        arguments: adminRut,
+                        arguments: {
+                          'userRut': adminRut,
+                          'userRole': userRole,
+                        },
                       );
                     },
                   ),
@@ -440,7 +440,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-      )
+      ),
     );
   }
 }
